@@ -68,3 +68,6 @@ bin/
 docs/thesis/references.bib.bak
 docs/thesis/references.bib.sav
 JsrMinerSQL/.vs/
+
+# Node dependencies (restore with: cd src-js && npm ci)
+node_modules/
