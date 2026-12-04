@@ -56,9 +56,10 @@ public class ThesisOracleEvaluation {
         evaluator.createMap();
         evaluator.createProjectRepoMap();
         //evaluator.runAll();
-        evaluator.run("angular.js", allProjectCommits);
-       //evaluator.run("angular.js", "03043839d5a540b02208001fe12e812dfde00a8e");
-       //evaluator.run("Semantic-UI", "7e37d4a098a51c0a888ca273b07d1423e21eef7c");
+        //evaluator.run("material-ui", allProjectCommits);
+        evaluator.run("Chart.js", allProjectCommits);
+        // evaluator.run("angular.js", "42e622b751d1ad1520b824473f9ad31e7efb75b3");
+       /// evaluator.run("angular.js", "538f4606ff32e776b093243fed4af3460df74f2a");
     }
 
     public void runRandomized() {

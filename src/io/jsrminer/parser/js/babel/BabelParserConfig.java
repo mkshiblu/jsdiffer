@@ -8,7 +8,6 @@ import java.util.Set;
 public class BabelParserConfig {
     public static final Set<BabelNodeType> ignoredNodeTypes = Set.of(
             BabelNodeType.EMPTY_STATEMENT,
-            BabelNodeType.EXPORT_NAMED_DECLARATION,
             BabelNodeType.IMPORT_DECLARATION,
             BabelNodeType.TYPE_ALIAS,
             BabelNodeType.JSX_ELEMENT,
@@ -57,6 +56,7 @@ public class BabelParserConfig {
                     .put(BabelNodeType.LABELED_STATEMENT, CodeElementType.LABELED_STATEMENT)
 
                     .put(BabelNodeType.EXPORT_DEFAULT_DECLARATION, CodeElementType.EXPRESSION_STATEMENT)
+                    .put(BabelNodeType.EXPORT_NAMED_DECLARATION, CodeElementType.EXPRESSION_STATEMENT)
 //
 //        put(ParseTreeType.VARIABLE_STATEMENT, CodeElementType.VARIABLE_DECLARATION_STATEMENT);
 //        put(ParseTreeType.VARIABLE_DECLARATION, CodeElementType.VARIABLE_DECLARATION);

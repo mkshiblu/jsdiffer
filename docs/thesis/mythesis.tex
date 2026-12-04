@@ -18,6 +18,11 @@
 \usepackage[hyphens]{url}     % print links
 \usepackage{hyperref}         % provides hyperlinks (text different than link)
 %\usepackage[hyphenbreaks]{breakurl}       % break long URL after hyphens
+
+\usepackage[ruled, lined, linesnumbered, commentsnumbered, longend]{algorithm2e}
+\usepackage[tikz]{bclogo}
+\usepackage[framemethod=tikz]{mdframed}
+
 \hypersetup{
 	colorlinks=true,
 	breaklinks=true,
@@ -33,16 +38,68 @@
 \usepackage{blindtext}
 
 
+
+%Code Snippets
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codeblack}{rgb}{0.95,0.95,0.92}
+\definecolor{mediumgray}{rgb}{0.3, 0.4, 0.4}
+\definecolor{mediumblue}{rgb}{0.0, 0.0, 0.8}
+\definecolor{forestgreen}{rgb}{0.13, 0.55, 0.13}
+\definecolor{darkviolet}{rgb}{0.58, 0.0, 0.83}
+\definecolor{royalblue}{rgb}{0.25, 0.41, 0.88}
+
+\lstdefinelanguage{JavaScript}{
+  keywords={break, case, catch, continue, debugger, default, delete, do, else, finally, for, if, in, instanceof, new, return, switch, this, throw, try, typeof, var, let, const, void, while, with, true, false},
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  ndkeywords={class, function, export, throw, implements, import, this},
+  sensitive=true,
+  morestring=[b]',
+  morestring=[b]"
+}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{codeblack},   
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showlines=false,
+    showtabs=false,                  
+    tabsize=2,
+    emph={},
+    emphstyle=\color{magenta},
+    commentstyle=\color{forestgreen},
+    keywordstyle=\color{magenta},
+    ndkeywordstyle=\color{royalblue}\bfseries,
+    stringstyle=\color{red}\ttfamily,
+}
+
+\lstset{language=JavaScript, style=mystyle, upquote=true }
+\usepackage{caption} 
+\captionsetup[table]{skip=10pt}
+
 %% CUSTOM MACROS
 %\newcommand{\tickyes}{{\small\checkmark}}
 %\newcommand{\tickno}{{\small$\times$}}
+% Needed for evaluation result
+\include{constants}
+\include{evaluationvalues}
 
 %% CUSTOM COMMANDS
 %\newcommand{\subhead}[1]{\noindent{\textbf{#1.}}}
-
+\newcommand{\nikos}[1]{\textcolor{red}{{\it [Nikos says: #1]}}}
 %% THESIS SETTINGS
 \author{Mosabbir Khan Shiblu}
-\title{Refactoring Detection in JavaScript}
+\title{JsDiffer: Refactoring Detection in JavaScript}
 
 % As of 2019, title is no longer used...
 %\titleOfPhDAuthor{Mr.}         % or Ms., Mrs., Miss, etc. (only for PhD's)
@@ -59,11 +116,11 @@
 \isGpd % Chair by default
 %% See current Dean at  https://www.concordia.ca/ginacody/about/leadership/office-dean/dean-of-engineering-and-computer-science.html
 \deanOfENCS{Dr.\ Mourad Debbabi } 
-\chairOfCommittee{Dr.\ Chair}
-\examinerExternal{Dr.\ External}
-\examinerFirst{Dr.\ Examiner1}
-\examinerSecond{Dr.\ Examiner2}
-\examinerExternalToProgram{Dr.\ ExternalToProgram}
+\chairOfCommittee{Dr.\ Joey Paquet}
+%%\examinerExternal{Dr.\ External}
+\examinerFirst{Dr.\ Joey Paquet}
+\examinerSecond{Dr.\ Weiyi(Ian) Shang}
+%%\examinerExternalToProgram{Dr.\ ExternalToProgram}
 \supervisor{Dr.\ Nikolaos Tsantalis}
 %% Following two lines are required if you have a co-supervisor
 %\hasCosupervisor
@@ -71,7 +128,7 @@
 
 %% Comment to use current month, needs to match initial submission
 \submitmonth{November}
-\submityear{2021}
+\submityear{2022}
 %% Comment if date of defence is unknown yet, fill for final submission
 %\defencedate{December 7, 2021}
 
@@ -85,9 +142,9 @@
 {%trick to force double spacing in the abstract, otherwise some paragraphs may show single %spaced
 \setstretch{1.6667}
 
-Refactoring refers to any code changes that improve the maintainability of the software system. Identifying such activities helps understanding the evolution and the relationship between two versions of a system. Therefore, automatic detection of refactorings applied in a system by comparing the source code between two snapshots has been an active research topic. Current state of the art refactoring detection tools RefactoringMiner 2.0, however only supports programs written in Java language. On the other hand, JavaScript, despite being the most popular language, is supported by only one refactoring detection tool - RefDiff 2.0 which cannot detect function level refactorings such as rename variable, rename parameter etc. 
+Refactoring refers to any code changes that improve the maintainability of the software system. Identifying such activities helps to understand the evolution and the relationship between two versions of a system. Therefore, automatic detection of refactorings applied in a system by comparing the source code between two snapshots has been an active research topic. Current state-of-the-art refactoring detection tools RefactoringMiner 2.0, however only supports programs written in Java language. On the other hand, JavaScript, despite being the most popular language, is supported by only one refactoring detection tool - RefDiff 2.0 which cannot detect variable level refactorings such as rename variable, rename parameter, etc. 
 
-In this study we present JSRMiner which supports \textbf{16} different refactoring operations including several function level refactorings in JavaScript projects . Although the tool is inspired by RefactoringMiner it differs quite a lot from refactoring miner in terms of structure. We evualated JSRMiner against an oracle of \textbf{300} refactoring instances mined from 10 open source javascript projects and compared with RefDiff 2.0. Our results indicate that JSRMiner can achieve satisfactory precision although cannot beat RefDiff 2.0.
+In this study, we present JsDiffer, which supports \textbf{\supportedRefTypesJsDiffer{}} different refactoring operations including several variable related refactorings in JavaScript projects. Although the tool is inspired by RefactoringMiner, it differs quite a lot from refactoring miner in terms of structural mapping. We evaluated JsDiffer by constructing an oracle of \textbf{\oracleValidatedInstances{}} refactoring instances mined from \oracleProjectCount{} open-source JavaScript projects and compared it with RefDiff 2.0. Our results indicate that JsDiffer can achieve a precision and recall of \rmOverallPrecision{}\% and \rmOverallRecall{}\% respectively. Although  RefDiff 2.0 turned out to be the better of the two tools for JavaScript projects, our approach shows promising results in detection on Rename Variable refactorings where it achieves a precision of \renameVarPrecision{}\%.
 
 }\end{abstract}
 
@@ -97,7 +154,7 @@ In this study we present JSRMiner which supports \textbf{16} different refactori
 
 % keep this section even if empty
 	%\blindtext[2]
-I would like to express my gratitude and thanks to my supervisor, Dr. Nikolaos Tsantalis. His invaluable guidance and continuous support opened a new horizon of knowledge to me.
+I would like to express my gratitude and thanks to my supervisor, Dr. Nikolaos Tsantalis. His invaluable guidance and continuous support opened a new horizon of knowledge for me.
 
 I would also like to thank my colleagues, Mohammad Sadegh Aalizadeh, Mehran Jodavi, and Ameya Ketkar who shared their experiences and were amazing in teamwork and helped me to learn a lot in my journey at Concordia.
 
@@ -113,135 +170,632 @@ Mosabbir Khan Shiblu
 %%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Introduction}
 \section{Motivation}
+Refactoring means restructuring source code to improve its maintainability without altering its functionality. It plays an important role in the modern software development life cycle.
+In addition to improving software maintainability, refactoring is frequently used to denote changes that improve software performance, software security, and even the energy consumption of a system \cite{almogahed2022refactoring}, \cite{da2010evaluation}, \cite{cruz2017leafactor}. In an agile environment, it enables the limited upfront design of the software to advance \cite{moser2007case}. On the other hand, in test-driven development, it is regarded as a necessary activity in keeping the code-base compliant for further development \cite{kumar2013comparative}. 
 
-Refactoring activities plays an important role in the modern software development life cycle. In addition to referring to source code changes that improve its maintainability, refactoring is frequently used to denote changes that improve software performance, software security, and even the energy consumption of a system. In an agile environment, it enables the limited upfront design of the software to advance. On the other hand, for test-driven environment, it is regarded as a necessary activity in keeping the code-base compliant for further development. 
+A recent survey paper \cite{abid202030} found over 3,000 papers on refactoring topics which attests its popularity in modern research. Many researchers empirically investigated the benefits of refactorings by studying how the renaming of identifiers affects code readability \cite{fakhoury2019improving}, how and why developers rename identifiers \cite{peruma2018empirical}, the impact of refactoring on code naturalness \cite{lin2019impact}, the impact of refactoring on code smells \cite{cedrim2017understanding}, the co-occurrence of refactoring and self-admitted technical debt removal \cite{iammarino2019self}, and how the introduction of Lambda expressions affects program comprehension \cite{lucas2019does}.
 
-A recent survey paper \cite{abid202030} reported over 3,000 papers on refactoring topics which asserts its popularity in modern research. Many researchers empirically investigated the benefits of refactorings by studying how the renaming of identifiers affects code readability \cite{fakhoury2019improving}, how and why developers rename identifiers \cite{peruma2018empirical}, the impact of refactoring on code naturalness \cite{lin2019impact}, the impact of refactoring on code smells \cite{cedrim2017understanding}, the co-occurrence of refactoring and self-admitted technical debt removal \cite{iammarino2019self}, and how the introduction of Lambda expressions affects program comprehension \cite{lucas2019does}.
+Therefore, by detecting refactorings in software projects, researchers can better understand software evolution. Earlier studies used such information to investigate the usage of refactoring tools  \cite{MurphyHill2012}, \cite{Negara2013}, the motivations behind refactoring \cite{kim2012field}, \cite{kim2014empirical}, \cite{Silva2016}, the risks associated with refactoring \cite{kim2012field}, \cite{kim2014empirical}, \cite{kim2011empirical}, \cite{weissgerber2006refactorings}, \cite{bavota2012does}, and the effect of refactoring on code quality metrics \cite{kim2012field}, \cite{kim2014empirical}. Additionally, the accuracy of source code evolution analysis can be improved by keeping track of refactorings, because files, classes, or functions may have their histories split by Move or Rename \cite{hora2018assessing} refactorings. Lastly, according to a survey spanning 86 articles \cite{soetens2017changes}, the most desirable application for detecting changes that occurred between two program versions is extracting patterns of change and re-performing changes in different contexts.
+Knowing the applied refactoring operations in the version history of a system not only can help advance software evaluation research, but also can help developers in their practice. First, such information can be used to help resolve merge conflicts and improve code review time as many developers face difficulties when reviewing or integrating code changes with large refactoring operations \cite{kim2012field}. It has been reported that refactoring activities can cause merge conflicts when merging development branches \cite{mahmoudi2019refactorings}. Therefore, if a tool can identify applied refactorings at commit level, it can possibly be used to resolve merge conflicts automatically. Additionally, various source code diff tools can use this information to match textually different code elements between two versions. Second, identified refactoring instances can be automatically appended in the commit message to let code reviewers know about the refactored components upfront. Third, if an API is refactored, corresponding refactorings could be applied to the client code automatically \cite{henkel2005catchup} \cite{Xing2008}. Fourth, detected refactorings can be used to distinguish new lines of code representing a feature in a software development sprint from behavior-preserving changes, which can potentially help a project manager to monitor the progress of the current milestone. Last but not the least, refactoring detection tools can potentially be used to increase the accuracy of source code plagiarism detection tools.
 
-Therefore, by detecting refactorings in software projects, researchers can better understand software evolution. Earlier studies used such information to reveal the usage of refactoring tools  \cite{MurphyHill2012}, \cite{Negara2013}, the motivations behind refactoring \cite{kim2012field}, \cite{kim2014empirical}, \cite{Silva2016}, the risks associated with refactoring \cite{kim2012field}, \cite{kim2014empirical}, \cite{kim2011empirical}, \cite{weissgerber2006refactorings}, \cite{bavota2012does}, and the effect of refactoring on code quality metrics \cite{kim2012field}, \cite{kim2014empirical}. Additionally, the accuracy of source code evolution analysis can be improved by keeping track of recordings because files, classes, or functions may have their histories split by refactorings such as Move or Rename \cite{hora2018assessing}. Lastly, according to a survey spanning 86 articles \cite{soetens2017changes}, most desirable future application for detecting changes that occurred between two program versions are detecting patterns of change and re-performing changes in different contexts.
+Detecting refactorings is a challenging task due to the fact that developers rarely document such activities \cite{alomar2021refactoring} and refactorings are often intertwined with other code changes making them even harder to distinguish. However, given the practical importance of refactoring in software development as well as its research potential, it is unsurprising that we have seen many automatic refactoring detection tools over the past few decades. RefactoringMiner 2.0 by Tsantalis et. al \cite{Tsantalis2020} currently represents the state of the art and is capable of detecting 40 refactoring types with a precision and recall of 99.6\% and 94\% respectively.  Unfortunately, like the majority of the detection tools, it supports only the Java programming language. On the other hand, RefDiff 2.0 by Silva et. al  \cite{Silva2020} is the only tool capable of detecting refactorings in JavaScript projects. RefactoringMiner structurally matches statements of code thus capable of detecting lower level refactorings (such as rename /merge variable). On the other hand, the body of a function is represented as a bag of tokens by RefDiff and thus such lower-level structural information is never present after the tokenization.
 
-Knowing the applied refactoring operations in the version history of a system (i.e. commit) not only can help advancing software evaluation research but also can be help developers in their practice.  First, such information can be used to help resolving merge conflicts and improve code review time as many developers face difficulties when reviewing or integrating code changes with large refactoring operations \cite{kim2012field}. Ironically it has been reported that refactoring activities can cause merge conflicts when merging development branches \cite{mahmoudi2019refactorings}. Therefore, if a tool can identify applied refactoring on commit level, it can possibly be used to resolve merge conflicts automatically. Second, identified refactoring instances can be automatically append in the commit message to let code/reviewers know about the refactored components upfront. Third, if an API is refactored, corresponding refacotirngs could be applied on the consumer code automatically \cite{henkel2005catchup} \cite{Xing2008}. Forth, detected refactorings can be used to separate  new lines of codes representing a feature in a software development sprint which can potentially help a project manager to monitor the progress of the current milestone. Last but no the least, refactoring detection tools can potentially be be used to increase the accuracy of copy-right violation detection tools.
+Given the fact that JavaScript is currently the most popular programming language \footnote{https://survey.stackoverflow.co/2022/}, a refactoring detection tool that can detect lower-level refactorings in JavaScript may provide more insight into its ecosystem, as developers tend to apply such refactorings more frequently than high-level refactorings \cite{MurphyHill2012}. Besides, there are significant differences between Java and JavaScript besides language grammar. For example, in JavaScript, functions are first-class citizen and can be stored and used as a variable. JavaScript code can reside outside of the body of a function. Moreover, unlike Java which is object-oriented and class-based, JavaScript projects can follow styles of OOP, functional programming, or a mix of both. Lastly, there are many super sets and extensions of JavaScript language (e.g., Typescript JSX) which are often intermixed with vanilla JavaScript code further complicating the task of parsing and modeling the source code.
 
-Detecting refactoring is a challenging task due to the fact that developers rarely documents such activities \cite{alomar2021refactoring} and refactorings are often bundled with other code changes making them even harder to isolate from source code. However, given the practical importance of refactoring in software development as well as its research potential, it is unsurprising that we have seen many automatic refactoring detection tools over the past few decades. RefactoringMiner 2.0 by Tsantalis et. al \cite{Tsantalis2020} currently represents the state of the art and is capable of detecting 40 refactorings types with a precision and recall of 99.6\% and 94\% respectively.  Unfortunately like majority of the detection tools it supports only Java programming language. On the other hand, REFDIFF 2.0 by Silva et. al  \cite{Silva2020} is the only tool capable of detecting refactorings in JavaScript project. RefactoringMiner structurally match statements of code thus capable of detecting lower level refactorings (such as rename /merge variable). On the other hand, the body of a function is represented as bag of token by RefDiff and thus such lower level structural information is lost after the tokenization.
+In this thesis, we present JsDiffer - the first tool that allows the detection of variable-related refactorings in JavaScript projects. Our tool is heavily inspired by RefactoringMiner 2.0; however, it has its own unique approach to detecting refactorings. JsDiffer takes two source code versions and outputs the refactorings performed between them. Currently, JsDiffer supports \supportedRefTypesJsDiffer{} types of refactorings including 1 JavaScript specific refactoring (Change Variable Kind refactoring). To evaluate the performance of JsDiffer, we ran it on \evTotalCommits{} commits from \evTotalProjectCounts{} open-source JavaScript projects, and manually validated a portion of the detected refactoring instances. Overall, JsDiffer achieved a precision of \rmOverallPrecision{}\% and a recall of \rmOverallRecall{}\%. Although the precision is higher than the current state-of-the-art, JsDiffer has performed poorly on recall. This result showed the potential of JsDiffer for detecting some specific refactoring types in JavaScript projects. Additionally, we compared JsDiffer with the only publicly available refactoring detection tool for JavaScript, namely RefDiff 2.0, and found that JsDiffer was able to find a few unique refactoring instances, which were not detected by the state-of-the-art.
 
-Given the fact that JavaScript is currently the most popular programming language, a refactoring detection tool which can detect lower-level refactorings in JavaScript may provide more insight of its ecosystem. as developers tend to apply such refactorings more frequently than high-level refactorings \cite{MurphyHill2012}. Besides, there are significant differences between Java and JavaScript beside language grammar, For example, in JavaScript,  functions are the first class citizen and can be stored and used like a variable. JavaScript code can reside outside of the body of a function. Moreover, unlike Java which is object pretend and class based, JavaScript projects can follow styles of OOP, functional programming or a mix of both. Lastly, there are many  super set and extensions of JavaScript language (e.g. Typescript JSX) which are often inter-mixed with vanilla JavaScript code further complicating the task of parsing and modeling the source code.
-
-In this thesis, we present JsrMiner - the first tool to detect method level refactorings in JavaScript projects. Although this tool is heavily inspired by RefactoringMiner 2.0 it does not represent or reflect the accuracy and efficiency of Refactoring Miner 2.0 anyway. To evaluate the performance of JsrMiner, we ran it on 10 open source JavaScript projects, and manually validated the refactoring detection. We also compared JsrMiner with the only publicly available refactoring detection tool for JavaScript, namely RefDiff 2.0. On average, JsrMiner achieves a precision of \_\% and a recall of \_\%. Although the precision is higher than the current state-of-the-art, JsrMiner has performed poorly on recall.  This result showed the potential of JsrMiner for some specific refactoring detection in JavaScript projects.
-
-\section{Thesis Statement}
-
-TODO
-
-\_ RQs
-\_Description of RQs
 
 \section{Objectives and Contributions}
-In this thesis, we set out to finding method level refactorings in JavaScript project using a approach inspired by RefactoringMiner 2.0. This approach was embodied in our tool JsrMiner and compared against the current state of the art Refdiff 2.0. In contrast to RefDiff 2.0, our approach does not rely on any similarity threshold which makes it suitable for detecting refactorings between any two source code that could has significant textual difference. Moreover, our tool is the only tool that can detect method-level refactorings. 
+The goal of our study is to develop a refactoring detection tool that does not rely on textual similarity, but rather on the structural similarity of two code elements. This can potentially help us with plagiarism detection when two source codes significantly changed between two versions. Besides, structural-based detection is the only approach that can detect low-level refactorings, such as Rename Variable.
+
+Therefore, we employed a similar approach by RefactoringMiner 2.0  \cite{Tsantalis2020}  which uses structural-based matching between two source codes and it is the current state-of-the-art for Java projects with precision and recall of 99.6\% and 94\%, respectively. In contrast to RefDiff 2.0, our approach does not rely on any similarity threshold, which makes it suitable for detecting refactorings between any two source codes that could have significant textual differences. Moreover, our tool is the only tool that can detect variable-related refactorings such as Rename Variable and Rename Parameter.
 
 
 This thesis makes the following contributions:
 
-(1) We presented the first tool to detect method-level refactorings applied between two version of JavaScript programs. 
-(2) Our tool JsrMiner can detect a total of 19 refactorings
-(3) We compare JsrMiner with the current state-of-the-art refactoring detection tool: RefDiff 2.0, where an empirical study on 100 commits from 10 open source JavaScript repositories including 3000 true refactorings are performed.
-(4) \_Efficiency, precision, recall
+(1) We present the first tool, which is able to detect variable level refactorings between two JavaScript source codes.
+
+(2) We support a total of \supportedRefTypesJsDiffer{} refactoring types including Change Variable Kind refactoring, which is the first JavaScript-specific refactoring in contrast to object-oriented refactorings, which are supported by most tools.
+
+(3) We compared JsDiffer with the current state-of-the-art refactoring detection tool: RefDiff 2.0, where an empirical study on \evTotalCommits{} commits from \evTotalProjectCounts{} open source JavaScript repositories were performed to create an oracle of \oracleValidatedInstances{} refactorings. This oracle is also publicly available to enable the replication of our experiments as well as future research on refactoring mining\footnote{\url{https://docs.google.com/spreadsheets/d/1CQg7FO30GresGrHSGh0lxn5cWdrd_Y3EXEO98MPrQqE}}.
 
 
 \section{Outline}
 \label{sec:outline}
-The rest of the thesis is structured as follows. \hyperref[chap:relatedWork]{Chapter 2}  provides an overview and discussion of related works. Our approach to automatic detection of the refactorings that occurred between two program versions is presented in Chapter 3. The correctness and completeness of our approach is evaluated in Chapter 4, while the limitations of the proposed approach and threats to the validity of our study are discussed in Chapter 4 respectively. Finally, in Chapter 5, we provide our conclusions and discuss possible related future research.
-
+The rest of the thesis is structured as follows. \hyperref[chap:relatedWork]{Chapter 2}  provides an overview and discussion of related works. Our approach to automatic detection of the refactorings that occurred between two program versions is presented in Chapter 3. The correctness and completeness of our approach are evaluated in Chapter 4, including the limitations of the proposed approach and threats to the validity of our study. Finally, in Chapter 5, we provide our conclusions and discuss possible related future research.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Related Work}
 \label{chap:relatedwork}
 
-In this section, we start by briefly talking about the the spectrum of research exploring the practice of refactoring and later go into details about modern refactoring detection tools.
+In this section, we start by briefly talking about the spectrum of research exploring the practice of refactoring and later go into details about modern refactoring detection tools.
 
-Leo Brodie \cite{thinkingforth} first mentioned the word “Refactoring” in his book “Thinking Forth”, originally published in 1984. As per the author, "Factoring" and "Refactoring" were interchangeably used in the "Forth community" back then and he defined refactoring activities as identifying useful fragments that could be pulled out to make code more generally useful and more maintainable, or to eliminate duplication. In addition, the author also discussed many software development principles and practices that are still applicable to date.
+Leo Brodie \cite{thinkingforth} first mentioned the word “Refactoring” in his book “Thinking Forth”, originally published in 1984. As per the author, “Factoring” and “Refactoring” were interchangeably used in the Forth community back then and he defined refactoring activities as identifying useful fragments that could be pulled out to make code more generally useful and more maintainable, or to eliminate duplication. In addition, the author also discussed many software development principles and practices that are still applicable to date.
 
-However, it was Opdyke \cite{OPDYKE1990} who generalized refactorings as any source code transformations that improves the understandability and re-usability of source code.
+However, it was Opdyke \cite{OPDYKE1990} who generalized refactorings as any source code transformations that improve the understandability and reusability of source code.
 
-In an early work, by Mens and Tourwe \cite{Mens2004}, an overview of the existing research was provided in terms of refactoring practices and techniques, refactoring tools, and the effect of refactorings on the software process. Further studies studied the impact of refactoring on code quality \cite{Moser2006} \cite{wilking2007empirical} \cite{bavota2015experimental} \cite{cedrim2016does} \cite{pantiuchina2018improving} \cite{alomar2019impact},  detecting refactoring opportunities \cite{fontana2012automatic} \cite{palomba2013detecting}, refactoring recommendations, \cite{mkaouer2015many}; \cite{bavota2014recommending} \cite{ouni2016multi}, and automated refactoring tools \cite{roberts1997refactoring} \cite{mazinanian2016jdeodorant} \cite{Kim2010} \cite{Tsantalis2018} \cite{Silva2020} \cite{Moghadam2021}.
+In an early work, by Mens and Tourwe \cite{Mens2004}, an overview of the existing research was provided in terms of refactoring practices and techniques, refactoring tools, and the effect of refactorings on the software process. Further studies studied the impact of refactoring on code quality \cite{Moser2006} \cite{wilking2007empirical} \cite{bavota2015experimental} \cite{cedrim2016does} \cite{pantiuchina2018improving} \cite{alomar2019impact},  detecting refactoring opportunities \cite{fontana2012automatic} \cite{palomba2013detecting}, refactoring recommendations, \cite{mkaouer2015many} \cite{bavota2014recommending} \cite{ouni2016multi}, and automated refactoring tools \cite{roberts1997refactoring} \cite{mazinanian2016jdeodorant} \cite{Kim2010} \cite{Tsantalis2018} \cite{Silva2020} \cite{Moghadam2021}.
 
 \section{Refactoring Detection Approach}
 \subsection{Detection Using Meta Data}
-Several studies have used metadata such as commit messages from version control systems to detect refactorings. 
+Several studies have used repository metadata, such as commit messages, from version control systems to detect refactorings. 
+Ratzinger et al. \cite{ratzinger2008relation} searched for a predefined set of terms (e.g. “refactor”) in commit messages to classify them as refactoring changes. Kim et al. \cite{kim2014empirical} reported that in some cases, a branch may be created exclusively to refactor the code. Soares et al. \cite{soares2010making} proposed an approach that can detect behavior-preserving changes by automatically generating and running test cases and can also be employed to classify behavior-preserving commits. Recently, Krasniqi and Cleland-Huang \cite{Krasniqi2020} implemented CMMiner which is capable of detecting 12 refactoring types based on analyzing commit logs provided by developers.
 
-Ratzinger et al. \cite{ratzinger2008relation} searched for a predefined set of terms (e.g. ”refactor") in commit messages to classify them as refactoring changes. Kim et al. \cite{kim2014empirical} reported that in some cases, a branch may be created exclusively to refactor the code. Soares et al. \cite{soares2010making} proposed an approach that can detect behavior-preserving changes by automatically generating and running test-cases and can also be employed to classify behavior-preserving commits. Recently, Krasniqi and Cleland-Huang \cite{Krasniqi2020} implemented CMMiner that is capable of detecting 12 refactoring types based on analysing commit logs provided by developers.
+\subsection{Detection By Tracking IDE Activity}
+Murphy-Hill et al. \cite{MurphyHill2012} tracked the usage history of refactoring commands available in Eclipse IDE using a plugin and found that developers had performed about 90\% of their refactorings manually instead of opting for the refactoring tool. Additionally, developers often interleave refactorings with other behavior-modifying programming activities. Furthermore, developers rarely explicitly report their refactoring activities in commit messages.
 
-\subsection{Detection By Tracking IDE Activities}
-Murphy-Hill et al. \cite{MurphyHill2012} tracked the usage history of refactoring commands available in Eclipse IDE using a plugin and found that developers had performed about 90\% of their refactorings manually instead of opting for the refactoring tool. Additionally, they often interleave refactorings with other behavior-modifying programming activities. Furthermore, developers rarely explicitly report their refactoring activities in commit messages.
+Negara et al. \cite{Negara2013} developed CodingTracker, which infers refactorings from continuous code changes with the help of a refactoring inference plugin. Using their tool, they constructed a large corpus of 5,371 refactoring instances performed by 23 developers working in their IDEs. Their approach reported precision and recall of 93\% and 100\%, respectively, for a sample of both manually and automatically performed refactorings.
 
-Negara et al. \cite{Negara2013} developed CODINGTRACKER which infers refactorings from continuous code changes with the help of a refactoring inference plugin. Using their tool, they constructed a large corpus of 5,371 refactoring instances performed by 23 developers working on their IDEs. Their approach reported precision and recall of 93\% and 100\% respectively for a sample of both manually and automatically performed refactorings.
-
-Similar to CODINGTRACKER \cite{Negara2013}, GHOSTFACTOR \cite{Ge2014} and REVIEWFACTOR \cite{Ge2017} infer fully completed refactorings by monitoring the fine-grained code changes in real-time inside the IDE. On the other hand BENEFACTOR \cite{Ge2012} and WITCHDOCTOR \cite{Foster2012} offer code completion by detecting ongoing manual refactorings.
+Similar to CodingTracker \cite{Negara2013}, GhostFactor \cite{Ge2014} and ReviewFactor \cite{Ge2017} infer fully completed refactorings by monitoring the fine-grained code changes in real-time inside the IDE. On the other hand, BeneFactor \cite{Ge2012} and WitchDoctor \cite{Foster2012} offer code completion by detecting ongoing manual refactorings.
 
 \subsection{Detection by Static Source Code Analysis}
-Static analysis is a widely popular and modern approach for finding differences between two versions of a software system. It has the advantage of being able to detect applied refactoring  from software version histories. As our tool falls into this category, in this section , we will go in depth about existing static refactoring detection tools.
+Static analysis is a widely popular and modern approach for finding differences between two versions of a software system. It has the advantage of being able to detect applied refactoring from software version histories. As our tool falls into this category, in this section, we will go in-depth about existing static refactoring detection tools.
 
-Demeyer et al. \cite{Demeyer2000} introduced the first strategy for identifying the refactored elements between two system snapshots. They defined four heuristics based on the changes of object-oriented source code metrics such as method size, class size, number of inherited or overwritten methods to identify refactorings of three general categories (Split/Merge Class, Move Method, and Split Method). For example, to detect Extract Superclass refactoring, they start by inspecting the increase in the inheritance hierarchy of a class to detect newly added classes. Then they observed whether the number of methods and fields in the hierarchy has been decreased but increased in the newly added class. To validate their technique, they applied it on different versions of three software systems. However, the precision of their approach was seemingly on the lower side, for example, for Move Method refactorings (limited to super, sub, and sibling classes) the reported average precision was 23\%. One of the reasons for low accuracy is due to the partial overlapping of heuristics causing some false negative refactorings to be reported as false positives for other refactorings. On the other hand, the paper concluded that from the perspective of reverse engineering, the proposed heuristics were extremely useful to uncover where, how, and maybe why implementation had drifted from its original design.
+Demeyer et al. \cite{Demeyer2000} introduced the first strategy for identifying the refactored elements between two system snapshots. They defined four heuristics based on the changes of object-oriented source code metrics such as method size, class size, and the number of inherited or overwritten methods to identify refactorings of three general categories (Split/Merge Class, Move Method, and Split Method). For example, to detect Extract Superclass refactoring, they start by inspecting the increase in the inheritance hierarchy of a class to detect newly added classes. Then, they observed whether the number of methods and fields in the hierarchy has been decreased, but increased in the newly added class. To validate their technique, they applied it to different versions of three software systems. However, the precision of their approach was seemingly on the lower side, for example, for Move Method refactorings (limited to super, sub, and sibling classes) the reported average precision was 23\%. One of the reasons for low precision is due to the partial overlapping of heuristics causing some false negative refactorings to be reported as false positives for other refactorings. On the other hand, the paper concluded that from the perspective of reverse engineering, the proposed heuristics were extremely useful to uncover where, how, and maybe why implementation had drifted from its original design.
 
 Antoniol et al. \cite{Antoniol2004} used an automatic technique based on Vector Space cosine similarity to compare identifiers in different classes in order to detect the renaming and splitting of classes. Since it's based on a similarity threshold, it does not perform very well for classes with many changes and may require threshold adjustment on a case basis.
 
-Weißgerber and Diehl \cite{Weissgerber2006} developed the first technique for identifying class-level/locally-scoped refactorings i.e refactorings that occur within one class, and thus, within the same file (e.g. Rename Method). Their approach first extracts and identifies added and deleted refactoring candidates (fields, methods, and classes) by parsing deltas and then comparing each pair's name similarity from a version control system. For ambiguous candidate pairs, it uses a clone detection tool CCFINDER \cite{Kamiya2002} to compare their bodies and then rank them. CCFINDER is also configured to ignore whitespaces/comments and to match consistently renamed variables, method names, and references to members. Finally, they used random sampling to estimate the precision whereas commit messages were inspected manually to find documented refactorings in order to compute the recall. Although they have achieved a good recall of 89\%, it has been proven that commit messages are not reliable indicators of refactoring activity \cite{Krasniqi2020}, \cite{MurphyHill2012}. Lastly, the authors stated that their technique is susceptible to multiple refactorings performed on the same entity.
+Weißgerber and Diehl \cite{Weissgerber2006} developed the first technique for identifying class-level and locally-scoped refactorings i.e., refactorings that occur within one class, and thus, within the same file (e.g. Rename Method). Their approach first extracts and identifies added and deleted refactoring candidates (fields, methods, and classes) by parsing deltas and then comparing each pair's name similarity from a version control system. For ambiguous candidate pairs, it uses a clone detection tool CCFinder \cite{Kamiya2002} to compare their bodies and then rank them. CCFinder is also configured to ignore whitespaces and comments and to match consistently renamed variables, method names, and references to members. Finally, they used random sampling to estimate the precision, whereas commit messages were inspected manually to find documented refactorings in order to compute the recall. Although they have achieved a good recall of 89\%, it has been proven that commit messages are not reliable indicators of refactoring activity \cite{Krasniqi2020}, \cite{MurphyHill2012}. Lastly, the authors stated that their technique is susceptible to multiple refactorings performed on the same entity.
 
-Dig et al. \cite{Dig2006} developed an Eclipse plug-in named REFACTORINGCRAWLER which initially uses a computationally inexpensive text-based similarity metric - Shingles encoding \cite{Broder1997} to find possible refactoring candidates. Shingles act as "fingerprints" for texts (e.g. method bodies) and reduce the ramification of small textual changes like renaming and minor edits. This enables REFACTORINGCRAWLER to detect similar pairs of high-level code elements (methods, classes, and packages) between two versions of a project much more robustly than existing string matching techniques that are vulnerable to minor changes. To detect actual refactorings, it then refines the candidates by employing a more expensive and precise semantic analysis based on reference graphs. To evaluate the performance of REFACTORINGCRAWLER, it was applied on three open-source Java projects and archived high values for both precision(95\%) and recall(90\%). However, similar to the work of Weißgerber and Diehl \cite{Weissgerber2006} the authors manually discovered the applied refactorings by inspecting their commits/ release notes for computing recall while they inspected the source code to compute precision. Later, Biegel et al. \cite{Biegel2011} replicated Weißgerber’s approach using three different similarity metrics: CCFinder (text-based), JCCD \cite{Biegel2010} (ast-based), and Shingles (token-based). It was concluded that the three metrics performed with a comparable quality even though they can affect the ranking of refactoring candidates.
+Dig et al. \cite{Dig2006} developed an Eclipse plug-in named RefactoringCrawler which initially uses a computationally inexpensive text-based similarity metric, Shingles encoding \cite{Broder1997}, to find possible refactoring candidates. Shingles act as "fingerprints" for texts (e.g., method bodies) and reduce the ramification of small textual changes like renaming and minor edits. This enables RefactoringCrawler to detect similar pairs of high-level code elements (methods, classes, and packages) between two versions of a project much more robustly than existing string matching techniques that are vulnerable to minor changes. To detect actual refactorings, it then refines the candidates by employing a more expensive and precise semantic analysis based on reference graphs. To evaluate the performance of RefactoringCrawler, it was applied to three open-source Java projects and archived high values for both precision(95\%) and recall(90\%). However, similar to the work of Weißgerber and Diehl \cite{Weissgerber2006} the authors manually discovered the applied refactorings by inspecting their commit messages and release notes for computing recall, while they inspected the source code to compute precision. Later, Biegel et al. \cite{Biegel2011} replicated Weißgerber’s approach using three different similarity metrics: CCFinder (text-based), JCCD \cite{Biegel2010} (ast-based), and Shingles (token-based). It was concluded that the three metrics performed with a comparable quality even though they can affect the ranking of refactoring candidates.
 
-Xing and Stroulia \cite{Xing2006} used both textual and structural similarity to detect refactorings between two versions of a system in their Eclipse plug-in named JDEVAN \cite{Xing2007} \cite{Xing2008}. JDEVAN initially constructs two UML logical design models from the source code corresponding to two versions of a Java system.  Next, using UMLDiff \cite{Xing2005}, the two models are compared and the differences between them are reported as removal, addition, moving, and renaming of UML entities (e.g. class, package). Finally, JDEVAN’s refactoring-detection module defines a suite of queries \cite{Xing2006} assisted by a set of similarity metrics that attempt to categorize detected differences as refactoring instances through a hierarchical pairwise comparison between the two models' packages, classes, methods, and fields. As an example of an implemented query, an \textit{Extract Operation} refactoring is inferred when the set of usage relations (read, write, call, instantiate) inside a newly added method proved to be a subset of the removed usage relations from the original method or their intersection set is greater than a user-specific threshold.  JDEVAN found all the documented refactorings when applied on two systems and proved to be useful in detecting different types of refactorings in several studies. However, the authors confirmed that its rename and move refactorings detection is vulnerable to cases where there are not enough relations between the refactored entities and other parts of the program.
+Xing and Stroulia \cite{Xing2006} used both textual and structural similarity to detect refactorings between two versions of a system in their Eclipse plug-in named JDEVAN \cite{Xing2007} \cite{Xing2008}. JDEVAN initially constructs two UML logical design models from the source code corresponding to two versions of a Java system.  Next, using UMLDiff \cite{Xing2005}, the two models are compared and the differences between them are reported as removal, addition, moving, and renaming of UML entities (e.g., class, package). Finally, JDEVAN’s refactoring-detection module defines a suite of queries \cite{Xing2006} assisted by a set of similarity metrics that attempt to categorize detected differences as refactoring instances through a hierarchical pairwise comparison between the two models' packages, classes, methods, and fields. As an example of an implemented query, an \textit{Extract Operation} refactoring is inferred when the set of usage relations (read, write, call, instantiate) inside a newly added method proved to be a subset of the removed usage relations from the original method or their intersection set is greater than a user-specific threshold.  JDEVAN found all the documented refactorings when applied to two systems and proved to be useful in detecting different types of refactorings in several studies. However, the authors confirmed that its rename and move refactorings detection is vulnerable to cases where there are not enough relations between the refactored entities and other parts of the program.
 
-REF-FINDER \cite{Kim2010} by Pete et al. \cite{Prete2010} is capable of detecting 63 of Fowlers' catalog \cite{Fowler1999} of 72 refactoring types which contains the most comprehensive list of refactoring types to date. It first describes classes, methods, and fields as a set of logic predicates along with their content (e.g. method body) and structural dependencies (i.e. field access, method calls, subtyping, and overriding) to represent the versions of a program as a database of logic facts. Additionally, supported refactorings are encoded as logic rules where the antecedent defines the constraints (i.e. changefacts) and the consequent holds the refactoring type to be inferred. Next, it converts the antecedent of these logic rules as logic queries and then invokes them against the database of logic facts to identify program differences that match the constraints of each refactoring type under focus. Besides, by tracking the dependencies among refactoring types, lower-level refactorings were queried to identify higher-level, composite refactorings making Ref-Finder the first tool capable of detecting composite refactorings where each refactoring consists of a set of atomic refactorings. For example, Extract Superclass refactoring is inferred by checking if a new superclass is created and a number of PullUp Method/Field refactorings were identified that had moved fields and methods to the newly created class. For the detection of some types of refactoring, their rules require a special logic predicate that indicates if the word-level similarity between two candidate methods is above a threshold. This was implemented as a block-level clone detection technique that trims parenthesis and removes escape characters, returns keywords, and computes the world-level similarity between the two code fragments using the longest common subsequence algorithm. The tool was tested on three open-source Java programs and precision of 95\% and recall of 79\% were reported. However, later studies reported lower precision and recall for Ref-Finder \cite{Soares2013} \cite{Silva2017} \cite{Tan2019}. Considering refactorings applied on isolation (root canal refactorings \cite{MurphyHill2012}) and ignoring refactorings with overlapping changes (i.e. floss refactorings \cite{MurphyHill2012}) was the reason behind higher precision and recall in the evaluation conducted by the authors.
+Ref-Finder \cite{Kim2010} by Prete et al. \cite{Prete2010} is capable of detecting 63 of Fowlers' catalog \cite{Fowler1999} 72 refactoring types, which contains the most comprehensive list of refactoring types to that time. It first describes classes, methods, and fields as a set of logic predicates along with their content (e.g., method body) and structural dependencies (i.e., field access, method calls, subtyping, and overriding) to represent the versions of a program as a database of logic facts. Additionally, supported refactorings are encoded as logic rules where the antecedent defines the constraints (i.e., change facts) and the consequent holds the refactoring type to be inferred. Next, it converts the antecedent of these logic rules as logic queries and then invokes them against the database of logic facts to identify program differences that match the constraints of each refactoring type under focus. Besides, by tracking the dependencies among refactoring types, lower-level refactorings were queried to identify higher-level, composite refactorings making Ref-Finder the first tool capable of detecting composite refactorings, where each refactoring consists of a set of atomic refactorings. For example, Extract Superclass refactoring is inferred by checking if a new superclass was created and a number of Pull Up Method/Field refactorings were identified that had moved fields and methods to the newly created class. For the detection of some types of refactoring, their rules require a special logic predicate that indicates if the word-level similarity between two candidate methods is above a threshold. This was implemented as a block-level clone detection technique that trims parenthesis and removes escape characters, returns keywords, and computes the world-level similarity between the two code fragments using the longest common sub-sequence algorithm. The tool was tested on three open-source Java programs and precision of 74\% and recall of 96\% were reported. However, later studies reported lower precision and recall for Ref-Finder \cite{Soares2013} \cite{Silva2017} \cite{Tan2019}. Considering refactorings applied in isolation (root canal refactorings \cite{MurphyHill2012}) and ignoring refactorings with overlapping changes (i.e., floss refactorings \cite{MurphyHill2012}) was the reason behind higher precision and recall in the evaluation conducted by the authors.
 
-Now we are going to discuss the current state of the refactoring detection tools RefDiff \cite{Silva2020}, RefactoringMiner 2.0 \cite{Tsantalis2020} and RefDetect \cite{Moghadam2021} which are closely related to our work.
+Now we are going to discuss the current state-of-the-art commit-based refactoring detection tools RefDiff \cite{Silva2020}, RefactoringMiner 2.0 \cite{Tsantalis2020} and RefDetect \cite{Moghadam2021}, which are closely related to our work.
 
 \subsubsection{RefactoringMiner}
-Tsantalis et al. \cite{Tsantalis2013} proposed a tool based on an extended, lightweight variation of the UMLDiff \cite{Xing2005} which is an algorithm for differencing object-oriented models. It is capable of identifying 14 high-level refactoring types: Rename Package/Class/Method, Move Class/Method/Field, Pull Up Method/Field, Push Down Method/-Field, Extract Method, Inline Method, and Extract Superclass/Interface. The process identifies refactorings between two models in several rounds. First, it compares the names or signatures of classes, methods, and fields in a top-down fashion and determines whether they have been matched, removed from the first model, or added to the second model. Next, removed elements are compared against the added elements by the equality of their names and parameter count to identify the changes in signatures of fields and methods. Third, the leftover removed/added classes are matched based on the similarity of signatures of members from the previous step thus this step can endure type changes. Finally, a set of refactoring detection rules defined by Biegel et al. \cite{Biegel2001} was extended and employed to infer actual refactoring instances. To evaluate their approach, the authors applied their technique in the version histories of three projects and reported 96.4\% precision for Extract Method refactoring with 8 false positives and 97.6\% precision for Rename Class refactoring with 4 false-positive instances. No false positives were found for the remaining refactorings. Later, Silva et al. \cite{Silva2016} extended and re-introduced the tool as Refactoring Miner and used it to mine refactorings on large scale in git repositories. In their evaluation of the tool, a precision of 63\% with 1,030 false positives out of 2,441 refactorings was reported. On the other hand, Refactoring Miner achieved precision and recall of 93\% and 98\% respectively when the authors evaluated it as a benchmark on the dataset created by Chaparro et al. \cite{Chaparro2014}.
+Tsantalis et al. \cite{Tsantalis2013} proposed a tool based on an extended, lightweight variation of the UMLDiff \cite{Xing2005} which is an algorithm for differencing object-oriented models. It is capable of identifying 14 high-level refactoring types: Rename Package/Class/Method, Move Class/Method/Field, Pull Up Method/Field, Push Down Method/-Field, Extract Method, Inline Method, and Extract Superclass/Interface. The process identifies refactorings between two models in several rounds. First, it compares the names or signatures of classes, methods, and fields in a top-down fashion and determines whether they have been matched, removed from the first model, or added to the second model. Next, removed elements are compared against the added elements by the equality of their names and parameter count to identify the changes in signatures of fields and methods. Third, the leftover removed/added classes are matched based on the similarity of signatures of members from the previous step thus this step can endure type changes. Finally, a set of refactoring detection rules defined by Biegel et al. \cite{Biegel2001} was extended and employed to infer actual refactoring instances. To evaluate their approach, the authors applied their technique in the version histories of three projects and reported 96.4\% precision for Extract Method refactoring with 8 false positives and 97.6\% precision for Rename Class refactoring with 4 false-positive instances. No false positives were found for the remaining refactorings. Later, Silva et al. \cite{Silva2016} extended and re-introduced the tool as RefactoringMiner and used it to mine refactorings on large scale in git repositories. In their evaluation of the tool, a precision of 63\% with 1,030 false positives out of 2,441 refactorings was reported. On the other hand, RefactoringMiner achieved precision and recall of 93\% and 98\% respectively when the authors evaluated it as a benchmark on the dataset created by Chaparro et al. \cite{Chaparro2014}.
 
 \subsubsection{RefDiff 1.0}
-In their tool REFDIFF, Silva and Valente \cite{Silva2017} introduced the concept of analyzing only the changed, added, or deleted files between two versions of a program to detect refactorings. Its is capable of detecting 13 high-level refactoring types through static analysis and code similarity comparison. As a first step, Ref Diff represents the body of classes and methods as a multiset (or bag) of tokens whereas for each field it considers tokens of all the statements that use that field. Next, to find similarity between code entities, a variation of the TF-IDF weighting scheme \cite{Salton1986} is used to assign more weight to tokens that are less frequent, and thus have finer distinctive importance than other tokens. Additionally, the similarity threshold for different kinds of code elements is calibrated by using a set of ten commits from ten different open-source projects for which the project developers themselves have confirmed the applied refactorings \cite{Silva2016}. Finally, similar to the evaluation performed by Perte et al. \cite{Prete2010}, they evaluated REFDIFF based on an oracle of root canal refactorings applied by graduate students in 20 open-source projects. The evaluation suggested that REFDIFF surpassed RMiner \cite{Silva2016}, RefactoringCrawler \cite{Dig2006} and Ref-Finder \cite{Prete2010} in terms of performance and accuracy.
+In their tool RefDiff, Silva and Valente \cite{Silva2017} introduced the concept of analyzing only the changed, added, or deleted files between two versions of a program to detect refactorings. It is capable of detecting 13 high-level refactoring types through static analysis and code similarity comparison. As a first step, RefDiff represents the body of classes and methods as a multiset (or bag) of tokens, whereas for each field it considers tokens of all the statements that use that field. Next, to find similarities between code entities, a variation of the TF-IDF weighting scheme \cite{Salton1986} is used to assign more weight to tokens that are less frequent, and thus have finer distinctive importance than other tokens. Additionally, the similarity threshold for different kinds of code elements is calibrated by using a set of ten commits from ten different open-source projects for which the project developers themselves have confirmed the applied refactorings \cite{Silva2016}. Finally, similar to the evaluation performed by Prete et al. \cite{Prete2010}, they evaluated RefDiff based on an oracle of refactorings applied by graduate students in 20 open-source projects. The evaluation suggested that RefDiff surpassed RMiner \cite{Silva2016}, RefactoringCrawler \cite{Dig2006} and Ref-Finder \cite{Prete2010} in terms of performance and accuracy.
 
 \subsubsection{RefactoringMiner 1.0 /RMiner}
-Later, Tsantalis et al. \cite{Tsantalis2018} proposed a major evolution of their existing RefactoringMiner \cite{Silva2016} \cite{Tsantalis2013} tool and renamed it to RMiner (RefactoringMiner version 1.0) which is the first refactoring detection tool that does not rely on code similarity thresholds. Similar to REFDIFF, RMiner also processes only the change, added, or deleted files of a commit however, unlike its competitors such as REFDIFF, REF-FINDER, UMLDIFF, and REFACTORINGCRAWLER; RMiner can tolerate unparseable programs. Consequently, this technique can achieve better accuracy and efficiency by decreasing the number of incorrect code entity matches as the majority of the change history of software systems cannot be successfully compiled \cite{Tufano2017}. RMiner employs an AST-based statement matching algorithm and a set of detection rules to detect 15 representative refactoring types. It matches statements in a round-based fashion where textually identical statements are matched first. Then, the algorithm employs two novel techniques: abstraction, to facilitate the matching of statements having a different AST node type and argumentation, which deals with changes in sub-expressions within statements due to the replacement of expression with method parameters, and vice-versa. To deal with overlapping refactorings (e.g. variable renames), while matching two statements, RMiner performs a syntax-aware replacement of the compatible AST nodes to make them identical. For evaluation, the authors created a dataset with 3,188 real refactorings instances from 185 open-source Java projects. Using this oracle, the authors reported a precision of 98\% and recall of 87\%, which was the best result so far, surpassing RefDiff \cite{Silva2017}, the previous state-of-the-art, which achieved a precision of 75.7\% and a recall of 85.8\% in this dataset. The superiority of RMiner is also confirmed by Tan and Bockisch \cite{Tan2019} where it emerges as the winner among its competitors: RefactoringCrawler \cite{Dig2006}, Ref-Finder \cite{Prete2010} and RefDiff \cite{Silva2017}.
+Later, Tsantalis et al. \cite{Tsantalis2018} proposed a major evolution of their existing RefactoringMiner \cite{Silva2016} \cite{Tsantalis2013} tool and renamed it to RMiner (RefactoringMiner version 1.0) which is the first refactoring detection tool that does not rely on code similarity thresholds. Similar to RefDiff, RMiner also processes only the changed, added, or deleted files of a commit; however, unlike its competitors such as, Ref-Finder, UMLDIFF, and RefactoringCrawler; RMiner does not depend on building the two compared project versions. Consequently, this technique can support well commit-based refactoring detection, as the majority of the change history of software systems cannot be successfully compiled \cite{Tufano2017}. RMiner employs an AST-based statement matching algorithm and a set of detection rules to detect 15 representative refactoring types. It matches statements in a round-based fashion where textually identical statements are matched first. Then, the algorithm employs two novel techniques: abstraction, to facilitate the matching of statements having a different AST node type, and argumentation, which deals with changes in sub-expressions within statements due to the replacement of expression with method parameters, and vice-versa. To deal with overlapping refactorings (e.g., variable renames), while matching two statements, RMiner performs a syntax-aware replacement of the compatible AST nodes to make them identical. For evaluation, the authors created a dataset with 3,188 real refactorings instances from 185 open-source Java projects. Using this oracle, the authors reported a precision of 98\% and recall of 87\%, which was the best result at the time, surpassing RefDiff \cite{Silva2017}, the previous state-of-the-art, which achieved a precision of 75.7\% and a recall of 85.8\% on the same dataset. The superiority of RMiner is also confirmed by Tan and Bockisch \cite{Tan2019} where it emerged as the winner among its competitors: RefactoringCrawler \cite{Dig2006}, Ref-Finder \cite{Prete2010} and RefDiff \cite{Silva2017}.
 
 
 \subsubsection{RefDiff 2.0}
-In continuation to their previous work, Silva et al. \cite{Silva2020} upgraded REFDIFF \cite{Silva2017} and represented as REFDIFF 2.0 \footnote{https://github.com/aserg-ufmg/RefDiff} which is the first multi-language refactoring detection tool. The tool is capable of detecting refactorings in Java, C, and JavaScript programs and remains the only known tool capable of detecting performed refactorings in JavaScript. It employs a two-phase approach where in the first phase source codes are represented as Code Structure Tree (CST) that abstracts away the detail of a particular language. Each node in CST is represented by higher-level entities such as classes, functions, etc. Since code can be written outside of a class in JavaScript and C, files are also considered as CST nodes. In the second phase, REFDIFF 2.0, uses the same approach as its predecessor and determines the similarity between the CST nodes by tokenizing the body of CST nodes and then computing their weight using a variation of the TF-IDF weighting scheme. However, in contrast to its predecessor, REFDIFF 2.0 uses a single default similarity threshold of 0.5 for all kinds of code element relationships. For Java projects, REFDIFF 2.0, was evaluated on the same oracle \cite{Tsantalis2018} \footnote{http://refactoring.encs.concordia.ca/oracle} that was used to evaluate RMiner \cite{Tsantalis2018} and a precision of 96\% and a recall of 80\% were reported. On the other hand, for C projects, RefDiff 2.0 achieved a precision of 88\% and a recall of 91\% based on a small-scale experiments. For JavaScript, the computed precision was 91\% using 87 refactorings and recall was 88\% using 65 refactoring instances. Later Brito and Valente \cite{Brito2020} created a GO language plugin of RefDiff 2.0 named RefDiff4Go and reported similar precision (92\%) and recall (80\%) based on six GO projects.
+In continuation to their previous work, Silva et al. \cite{Silva2020} evolved RefDiff \cite{Silva2017} to RefDiff 2.0 \footnote{https://github.com/aserg-ufmg/RefDiff}, which is the first multi-language refactoring detection tool. The tool is capable of detecting refactorings in Java, C, and JavaScript programs and remains the only known tool capable of detecting performed refactorings in JavaScript. It employs a two-phase approach where in the first phase source codes are represented as a Code Structure Tree (CST) that abstracts away the detail of a particular language. Each node in CST is represented by higher-level entities, such as classes and functions. Since code can be written outside of a class in JavaScript and C, files are also considered as CST nodes. In the second phase, RefDiff 2.0, uses the same approach as its predecessor and determines the similarity between the CST nodes by tokenizing the body of CST nodes and then computing their weight using a variation of the TF-IDF weighting scheme. However, in contrast to its predecessor, RefDiff 2.0 uses a single default similarity threshold of 0.5 for all kinds of code element relationships. For Java projects, RefDiff 2.0, was evaluated on the same oracle \cite{Tsantalis2018} \footnote{http://refactoring.encs.concordia.ca/oracle} that was used to evaluate RMiner \cite{Tsantalis2018} and precision of 96\% and a recall of 80\% were reported. On the other hand, for C projects, RefDiff 2.0 achieved a precision of 88\% and a recall of 91\% based on a small-scale experiment. For JavaScript, the computed precision was 91\% using 87 refactorings, and recall was 88\% using 65 refactoring instances. Later Brito and Valente \cite{Brito2020} created a GO language plugin of RefDiff 2.0 named RefDiff4Go and reported similar precision (92\%) and recall (80\%) based on six GO projects.
 
 \subsubsection{RefactoringMiner 2.0}
-Recently, Tsantalis et al. extended RMiner \cite{Tsantalis2018} and introduced RefactoringMiner 2.0\footnote{https://github.com/tsantalis/RefactoringMiner} \cite{Tsantalis2020}. The tool is capable of detecting over 80 different types of refactoring operations including low-level ones that occur in the method body (e.g., Inline/Extract/Split/Rename Variable) in Java projects. The main improvement is in the matching function, where new replacement types and heuristics are added. In evaluation, the authors compare their tool with existing tools including its predecessor RefactoringMiner 1.0/ RMiner \cite{Tsantalis2018}, and RefDiff 2.0 \cite{Silva2020} by using a dataset containing 7,226 true instances for 40 different refactoring types, which are validated by experts. The results proved the superiority of the new version of RefactoringMiner 2.0 by achieving the best precision (99.6\%) and recall (94\%) from the tools evaluated. Zarina \footnote{https://github.com/onewhl} from JetBrains-Research \footnote{https://github.com/JetBrains-Research/kotlinRMiner} leads and maintains kotlinRMiner which is essentially an extension for Refactoring Miner 2.0. Additionally, Python extensions are also created by Atwi et al. \cite{Atwi2021} and Dilhara et. al. \footnote{https://github.com/maldil/RefactoringMiner}.
+Recently, Tsantalis et al. extended RMiner \cite{Tsantalis2018} and introduced RefactoringMiner 2.0\footnote{https://github.com/tsantalis/RefactoringMiner} \cite{Tsantalis2020}. The tool is capable of detecting over 80 different types of refactoring operations including low-level ones that occur within the method body (e.g., Inline/Extract/Split/Rename Variable) in Java projects. The main improvement is in the matching function, where new replacement types and heuristics are added. In the evaluation, the authors compare their tool with existing tools including its predecessor RefactoringMiner 1.0/ RMiner \cite{Tsantalis2018}, and RefDiff 2.0 \cite{Silva2020} by using a dataset containing 7,226 true instances for 40 different refactoring types, which are validated by experts. The results proved the superiority of the new version of RefactoringMiner 2.0 by achieving the best precision (99.6\%) and recall (94\%) from the tools evaluated. Zarina Kurbatova from JetBrains-Research\footnote{https://github.com/JetBrains-Research/kotlinRMiner} leads and maintains kotlinRMiner, which is essentially an extension for RefactoringMiner 2.0 supporting Kotlin. Additionally, Python extensions are also created by Atwi et al. \cite{Atwi2021} (PyRef\footnote{https://github.com/PyRef/PyRef}) and Dilhara et al. (Py-RefactoringMiner\footnote{https://github.com/maldil/RefactoringMiner}).
 
 \subsubsection{RefDetect}
-In contrast to RefDiff 2.0 \cite{Silva2020} which uses token similarity and RefactoringMiner 2.0 \cite{Tsantalis2020} which structurally matches the code fragments, RefDetect by Moghadam et al. \cite{Moghadam2021} employs a completely different approach where the whole program is represented as a sequence of characters that abstracts away the specifics of that particular language. Their approach detects refactorings in three steps. First, each entity is represented by 7 different types of characters in a specific order: class (C), interface (I), generalization/inheritance relationship (G), attribute (A), method (M), method parameter (P), and a property access/coupling relationship between two classes as (R). As an example, if a class B has two methods, inherits class A, and accesses a field of another class C, B is represented as CGMMR. These entities representing sub-strings are sorted by the original name of the corresponding entity and form a single string that represents one version of the input program. Second, a sequence alignment algorithm (FOGSAA \cite{chakraborty2013fogsaa}) is used to identify the changes existing between the two input program versions. For each pair of characters in the input strings, the alignment algorithm considers three possibilities: match, mismatch, or gap and returns the initial list of unmatched entities. Third and the final step, a threshold-based refactoring detection algorithm is used to identify the set of applied refactorings that resulted in the evolution from the older version to the newer one. RefDetect was evaluated and compared with the current state-of-the-art refactoring detection tool RefactoringMiner 2.0 on the same aforementioned publicly available refactoring oracle. The authors found that while RefactoringMiner 2.0 clearly outperforms RefDetect in terms of precision (98.5\% vs 91.2\%), RefDetect achieved a better recall (84.5\% vs 78.9\%).
+In contrast to RefDiff 2.0 \cite{Silva2020} which uses token similarity and RefactoringMiner 2.0 \cite{Tsantalis2020} which structurally matches the code fragments, RefDetect by Moghadam et al. \cite{Moghadam2021} employs a completely different approach where the whole program is represented as a sequence of characters that abstracts away the specifics of that particular language. Their approach detects refactorings in three steps. First, each entity is represented by 7 different types of characters in a specific order: class (C), interface (I), generalization/inheritance relationship (G), attribute (A), method (M), method parameter (P), and a property access/coupling relationship between two classes as (R). As an example, if a class B has two methods, inherits class A, and accesses a field of another class C, B is represented as CGMMR. These entities representing sub-strings are sorted by the original name of the corresponding entity and form a single string that represents one version of the input program. Second, a sequence alignment algorithm (FOGSAA \cite{chakraborty2013fogsaa}) is used to identify the changes existing between the two input program versions. For each pair of characters in the input strings, the alignment algorithm considers three possibilities: match, mismatch, or gap and returns the initial list of unmatched entities. In the third and the final step, a threshold-based refactoring detection algorithm is used to identify the set of applied refactorings that resulted in the evolution from the older version to the newer one. RefDetect was evaluated and compared with the current state-of-the-art refactoring detection tool RefactoringMiner 2.0 on the same aforementioned publicly available refactoring oracle. The authors found that while RefactoringMiner 2.0 clearly outperforms RefDetect in terms of precision (98.5\% vs 91.2\%), RefDetect achieved a better recall (84.5\% vs 78.9\%).
 
 \section{Limitations of Existing Approaches}
 
 We will now discuss some of the key limitations of existing approaches that we tried to overcome in our proposed approach.
 
-\textbf{Dependence on similarity thresholds:} Most of the refactoring detection tools use similarity metrics to compute the resemblance between a pair of code elements originating from two different snapshots of a software system. These metrics typically require user-calibrated thresholds to determine whether the elements should be considered as matched. Since developers often perform other maintenance activities (e.g. bug fixes, performance) during refactoring \cite{MurphyHill2012}, similarity thresholds often help endure such changes. Modern refactoring detection tools comes pre-configured with default thresholds that are empirically derived through experimentation on a relatively small number of project (one for UMLDIFF, three for REF-FINDER, and REFACTORINGCRAWLER, and ten for REFDIFF 2.0). Therefore such thresholds risk being over-fitted to the test projects thus cannot be general enough to handle all the possible ways refactorings are applied in projects from different domains. Consequently, it may require a manual inspection of the reported refactorings against the source code to find false positives in order to re-calculate the thresholds.
+\textbf{Dependence on similarity thresholds:} Most of the refactoring detection tools use similarity metrics to compute the resemblance between a pair of code elements originating from two different snapshots of a software system. These metrics typically require user-calibrated thresholds to determine whether the elements should be considered matched. Since developers often perform other maintenance activities (e.g. bug fixes, performance) during refactoring \cite{MurphyHill2012}, similarity thresholds often help endure such overlapping changes. Modern refactoring detection tools come pre-configured with default thresholds that are empirically derived through experimentation on a relatively small number of project (one for UMLDiff, three for Ref-Finder, and RefactoringCrawler, and ten for RefDiff 2.0). Therefore such thresholds risk being over-fitted to the test projects, and thus cannot be general enough to handle all the possible ways refactorings are applied in projects from different domains. Consequently, it may require a manual inspection of the reported refactorings against the source code to find false positives in order to re-calculate the thresholds.
 
-Several studies in the field of software measurement and metric-based code smell detection, extensively investigated the problem of deriving the holy grail value for a particular threshold by applying various statistical methods and machine learning techniques on a large number of software projects \cite{alves2010deriving}, \cite{ferreira2012identifying}, \cite{oliveira2014extracting}, \cite{fontana2015automatic}, \cite{fontana2016comparing}. Dig et al. \cite{dig2006automated} reported that precision and recall can vary significantly for the same software system based on different values of thresholds. Moreover, Aniche et al. \cite{aniche2016satt} has shown that different threshold values are required for source code metrics for software systems using different architectural styles and frameworks. This is especially true for JavaScript programs where unlike the object-oriented style of Java, developers can opt for either functional or object-oriented fashion or a mix of both and the threshold yielding better results in object-oriented programming may need adjustment for projects written in a functional approach. Therefore, based on experience, it can be concluded that it is very difficult to derive universal threshold values that can work well for all projects, regardless of their architecture, domain, and development practices \cite{Tsantalis2020}.
+Several studies in the field of software measurement and metric-based code smell detection, extensively investigated the problem of deriving the holy grail value for a particular threshold by applying various statistical methods and machine learning techniques on a large number of software projects \cite{alves2010deriving}, \cite{ferreira2012identifying}, \cite{oliveira2014extracting}, \cite{fontana2015automatic}, \cite{fontana2016comparing}. Dig et al. \cite{dig2006automated} reported that precision and recall can vary significantly for the same software system based on different values of thresholds. Moreover, Aniche et al. \cite{aniche2016satt} have shown that different threshold values are required for source code metrics for software systems using different architectural styles and frameworks. This is especially true for JavaScript programs, where unlike the object-oriented style of Java, developers can opt for either functional or object-oriented fashion or a mix of both, and thus the threshold yielding better results in object-oriented programming may need adjustment for projects written in a functional approach. Therefore, based on experience, it can be concluded that it is very difficult to derive universal threshold values that can work well for all projects, regardless of their architecture, domain, and development practices \cite{Tsantalis2020}.
 
-\textbf{Dependence on built project versions} Tools like RefactoringCrawler, RefFinder and UMLDiff requires building the project versions in order to retrieve structural information such as field access, method call, subtyping and overriding etc. To accurately obtain such information in Java projects, a compiler such as eclipse JDT plugin is used to resolve type, variable and method binding information. However this approach is severely limited by the fact that most commits are not compilable \cite{Tufano2017}. As a result, these tools may not be suitable for performing large-scale refactoring detection in the entire commit hisoty of a project.
+\textbf{Dependence on built project versions:} Tools like RefactoringCrawler, Ref-Finder, and UMLDiff require building the project versions in order to retrieve structural information, such as field access, method call, subtyping and overriding. To accurately obtain such information in Java projects, a compiler such as the Eclipse JDT plugin is used to resolve type, variable, and method binding information. However, this approach is severely limited by the fact that most commits are not compilable \cite{Tufano2017}. As a result, these tools may not be suitable for performing large-scale refactoring detection in the entire commit history of a project.
 
-\textbf{Incomplete oracle:} Calculating the true recall for refactoring detection studies has always been very challenging and debatable since it is hard to identify all the refactorings have been performed in commit. Inspecting commit messages has been proved to be an unreliable indicator of refactorings in a commit as developers do not always mention them in the commit message \cite{MurphyHill2012}. Moreover, Moreno et al. \cite{laura2017arena} found out that only 21\% of the release notes include information about refactoring operations by manually inspecting 990 release notes from 55 open source projects. Last but not the least, analyzing each file manually for identifying performed refactorings is time intensive and requires expertise and does not guarantee of finding all the refactorings. 
+\textbf{Incomplete oracle (ground truth):} Calculating the true recall for refactoring detection studies has always been very challenging and debatable, since it is hard to identify all the refactorings that have been performed in a commit. Inspecting commit messages has been proved to be an unreliable indicator of presence refactorings as developers do not always mention them in the commit message \cite{MurphyHill2012}. Moreover, Moreno et al. \cite{laura2017arena} found out that only 21\% of the release notes include information about refactoring operations by manually inspecting 990 release notes from 55 open-source projects. Last but not the least, analyzing each file manually for identifying performed refactorings is time-intensive, requires expertise, and does not guarantee finding all refactoring instances. 
 
-\textbf{Java Based Literature:} Majority of the existing approaches support only Java systems. In fact, to the best of our knowledge no other tool can detect refactorings in JavaScript ecosystem except RefDiff 2.0. Even so, because of the nature of its detection methodology, RefDiff 2.0 cannot detect method level refactorings such as rename variable, add parameter etc.
-
-%\paragraph{SDsadsa}
+\textbf{Programming language specificity:} The majority of the existing approaches support only Java systems. In fact, to the best of our knowledge, no other tool can detect refactorings in the JavaScript ecosystem except for RefDiff 2.0. Even so, because of the token based nature of its detection methodology, RefDiff 2.0 cannot detect low-level refactorings, such as renaming variables, renaming parameters. Lastly, the token-based approach cannot be successfully used by source code diff tools to cross-match code elements inside containers (e.g. Functions, Classes) as this approach cannot match the corresponding token in the next version.
 
 %%%%%%%%%%%%%%%%%%%%%%%%
-\chapter{Then}
+\chapter{Approach}
 
+In this chapter, we present our approach for detecting refactorings between any two JavaScript source code versions. Before going into the details of our implementation, we illustrate some of the key differences in programs written in Java vs. JavaScript.
+
+
+\section {Java vs. JavaScript Program Structure}
+
+\subsection {Function Expression}
+
+\begin{figure}
+\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{images/function_expression.png}
+  \caption{A self-invoking function expression is assigned to the variable \texttt{add}. }
+   \label{fig:functionExpression}
+\end{figure} 
+
+Function expressions are similar to Java lambda and can be assigned to a variable, invoked, passed as arguments, and can be declared almost anywhere in the program. Unlike Java lambdas, which are typically short in size, in JavaScript, we have found instances of function expression which cover the whole program and often tend to be very large. 
+
+Figure \ref{fig:functionExpression} shows an example of a self-invoking function expression that is invoked immediately after it's declared. This basically creates a private scope for the variable \texttt{count}. The returned function in line 3 by the function expression is assigned to the variable \texttt{add} which is invoked in line 6.
+
+Being a functional language, JavaScript programs typically make heavy usage of function declaration and function expression. This contributes to the creation of syntactically very large statements. Structurally matching large statements without breaking down large expressions/statements can be a challenging task.
+
+\subsection {Nested Function Declaration}
+
+\begin{figure}
+\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{images/nested_FDs.png}
+  \caption{Function \texttt{processQueue} and \texttt{scheduleProcessQueue} are directly declared inside of the function \texttt{qFactory}. }
+   \label{fig:nestedFds}
+\end{figure} 
+
+In JavaScript, functions or classes can be declared almost anywhere and we have found it is a common practice to declare functions inside of a function directly. This is different than Java where we cannot declare a named method directly inside of another method. In Java, methods can only be declared directly under a class.
+
+In figure \ref{fig:nestedFds}, the topmost function \texttt{qFactory} in line 1 contains only two functions but no other statements. Therefore, if \texttt{qFactory}  is renamed in the next version, its child functions \texttt{processQueue} and \texttt{scheduleProcessQueue} can be used to identify their parent \texttt{qFactory}. By using functional expressions or nested function declarations, JavaScript programs often becomes highly nested structurally. Whereas in java, the nested depth is usually a class and its methods and sometimes methods with anonymous classes.
+
+\subsection {Script}
+
+\begin{figure}
+\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{images/umd.png}
+  \caption{A pattern of Universal Module Definition in JavaScript where the return statement on line 8 can contain a program that can be run on the client or server-side. }
+   \label{fig:umd}
+\end{figure} 
+
+In JavaScript, code can be directly written inside of a file. These files are typically executed as scripts. Figure \ref{fig:umd} shows a frequent JavaScript pattern which is typically written inside of a file. In Java, however, no code can be written outside of a class or method.
+
+Such structure is significant for a diff tool because, in Java, the classes must be declared inside of a package that is explicitly written (except for the default package) therefore combining the file path, class name, and method information can be used to estimate the location of a particular statement. However, since statements can be written directly inside of a file in JavaScript, if they are moved between files, we cannot presume such information. Moreover, without the containing classes/functions, the combination of statements pair to be matched among different files can be very high.
+
+\subsection {Functions as Variables}
+
+\begin{figure}
+\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{images/functionvar.PNG}
+  \caption{A function expression with 3 parameters is assigned to a variable \texttt{handle}. The variable \texttt{handle} is invoked like a regular function in line 5.}
+   \label{fig:functionvar}
+\end{figure} 
+
+Function can be used as variable in JavaScript and can be passed as the argument of a return expression. Figure \ref{fig:functionvar} shows how the variable \texttt{handle} is invoked after it was initialized.
+
+At first glance, this may seem like a Java lambda expression. However, in Java the lambda expressions need a named method to invoke which is typically declared inside of an interface. On the other hand, during invocation, the first parenthesis is directly written after the variable \texttt{handle} at line 5.
+
+This increases challenges for a structural matching tool to match an invocation with its declaration during Extract Function refactoring where a code is extracted to a new function and the original function invokes the newly added function in lieu of the removed code.
+
+
+\subsection {No Static Types}
+
+In JavaScript, there are no strong types such as \texttt{long}, \texttt{int} etc. like in Java. Therefore variables are declared without any static types. This makes it potentially difficult to identify renamed variables between versions because there is no hint of the type of the variable. Furthermore, the absence of types negatively affects the matching of parameters of functions and therefore their signatures.
+
+\subsection {Other Differences}
+
+Figure \ref{fig:jsvsjava} illustrates some of the other differences in syntax between Java and JavaScript code. We have found that in many projects developers do not put semicolons at the end of a JavaScript statement. Moreover, since functions can be assigned to a variable, in JavaScript they are often returned from a function and then invoked immediately after the call. The optional default value of a parameter often contains a function or empty object literals to be used inside of the function body in case the caller does not provide an argument to that parameter during invocation. Object expressions are similar to class declarations in java however, the values of properties are assigned using a colon (:) instead of an equal sign (=). The destructirng pattern basically selects specified elements or properties from an array or object and can assign them to variables in a single expression. Lastly, the array elements can be of any type thus sometimes a function element can be obtained to immediately invoke from an array.
+
+
+\begin{figure}
+\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{images/jsvsjava.PNG}
+  \caption{Some of the supported features of JavaScript which are not available to Java.}
+   \label{fig:jsvsjava}
+\end{figure} 
+
+
+\section {Detection Methodology}
+
+Similar to RefactoringMiner, JsDiffer can take a commit as input. A commit contains the changed, added, or removed files between the parent and child revisions of the source code of a project. Additionally, JsDiffer can take any two JavaScript source directories or code snippets as input and returns the detected refactorings between the two sources. The whole process can be divided into 4 general steps: 1) Source Code Extraction 2) Modeling Code Elements, 3) Matching Code Elements, and 4) Applying Refactoring Heuristics.
+
+
+\subsection {Source Code Extraction}
+Extracting the source code efficiently and then representing it by a useful source model is itself often a challenging task. Supersets of JavaScript such as TypeScript, JSXElements can be transpiled\footnote{Transpilation: Conversion of source code written in one language to another language} into JavaScript code and are often found intermixed in vanilla JavaScript source files, which further complicates the task of parsing.
+
+We have chosen Babel\footnote{https://babeljs.io/} as our source code parser. Babel is the most popular JavaScript compiler/transpiler that can handle any modern JavaScript syntaxes (e.g., class declaration). Babel library is written in JavaScript therefore we needed a way to execute Babel in a JavaScript environment (i.e., NodeJs\footnote{nodejs.org}).
+
+Since RefactoringMiner is written in Java, for potential reusability, we chose to develop JsDiffer in Java as well. Therefore we have used J2V8\footnote{https://github.com/eclipsesource/J2V8} - a JavaScript engine /executor for Java. We had chosen J2V8 because it is one of the most efficient ones and has been successfully used by RefDiff 2.0\cite{Silva2020}. Moreover, we have also tried Google Closure Compiler\footnote{https://github.com/google/closure-compiler} which is written in Java and thus much faster than executing Babel in a virtual environment from a Java project. Unfortunately, it cannot correctly parse JavaScript files that have intermixed supersets of JavaScript or modern JavaScript syntaxes such as arrow functions and class declarations. Therefore, we opted for Babel as our chosen JavaScript parser.
+
+For detecting refactoring between two directories, we consider all the JavaScript files of each revision. On the other hand, for git repository-based comparison, we only process the added, modified, or removed files in the specific input commit. Analyzing only the changed files instead of the whole project improves accuracy and performance, since it reduces the number of program statement comparisons to be performed. In both cases, we only consider files with .js extension to keep only vanilla JavaScript files. In practice though, these files may contain TypeScript or even HTML-based source code, and using Babel, JsDiffer processes only the portion of the code that contains pure JavaScript code.
+
+This phase finishes by returning a list of JavaScript source files along with their contents that will be processed in the subsequent steps.
+
+\subsection {Source Model Creation}
+In this phase, JsDiffer parses source code files and returns two corresponding Java source code models which represent the first and second versions of the input.
+
+Each program model contains a list of SourceFile models representing the input JavaScript files from the first step. For each source file, we extract the following information by traversing its Abstract Syntex Tree (AST) using Babel.
+
+\begin{itemize}
+\item \textbf{Function:} In JavaScript, a function can be either a declaration or an expression (when used in a statement). The function expressions are treated in a similar way as RefactoringMiner models anonymous class declarations in Java code. In addition to the name, we extract the name of the parameters and the statements inside the body of a function. 
+
+\item \textbf{Class:} Class declarations are a syntactic sugar of the legacy JavaScript functional constructor. It contains field declarations and methods. In addition, it can have an inheritance relationship to another class. Class declarations can be also used in a statement, in which case it is considered as a class expression similar to the Anonymous Class declaration of Java-based Refactoring Miner.
+
+\item \textbf{Object:} In JavaScript, object expression or declarations are structurally very similar to class expressions or declarations and therefore treated as such.
+%\subsubsection *{Example Representation}
+
+\begin{lstlisting}[language=JavaScript, caption=Object expression assigned to a variable, numbers=none, label={lst:objectLieral}]
+var product =  {
+    id: "xxx",
+    price: 10
+};
+\end{lstlisting}
+
+\item \textbf{Single Statement:}
+Single Statements or Leaf Statements contain no nested statements (e.g. let x = 1;). We extract and categorize all the elements such as variable names, literals, array accesses, function invocations, and anonymous classes/function expressions that appear in a single statement. Moreover, we record additional metadata, such as its parent method (if any), its original AST in a text representation, as well as its depth and its index in the AST.
+
+\item  \textbf{Block Statement:}
+A Block statement is a composite statement that contains the same attributes as a single statement. However, a Block Statement may contain a body that consists of other statements. For example, \texttt{try}, \texttt{for}, \texttt{if} are all Block Statements. In addition, in JavaScript, a BlockStatement may contain function or class declarations.
+\end{itemize}
+
+In JsDiffer, we introduced an additional layer of abstraction for functions, classes, and objects named \textit{Container} which keeps a reference to its parent container (if any) and its \textit{statements}, and \textit{declarations}. Because, unlike Java, in JavaScript, a function declaration can contain other function declarations, class declarations, object declarations, and vice versa. Besides, in JavaScript, these Containers can be assigned and used as variables. Note that RefactoringMiner does not consider these two frequent patterns of JavaScript programs, and thus JsDiffer has limited support for refactorings performed inside nested function declarations.
+
+
+%\subsubsection *{Example Representation}
+
+\begin{lstlisting}[language=JavaScript, caption=Example JavaScript Code Snippet, numbers=left, label={lst:examplecode}]
+var math;
+math.sum = function (a, b) {
+    return a + b;
+};
+function main() {
+    const result = math.sum(10, 20);
+    print(result);
+    function print(text) {
+        console.log(text);
+    }
+}
+
+class AtomBackend {
+    const buffer = editor.getBuffer()
+    stop() {
+        this.subs && this.subs.dispose()
+    }
+}
+\end{lstlisting}
+
+The example code snippet shown in Listing ~\ref{lst:examplecode} is modeled as a \textit{File Container} with the following properties:
+
+\begin{enumerate}
+\item List of Function Declarations \textbf{FDs} = \{main\}
+\item List of Single Statements \textbf{LSs} = \{var math, math.sum = function...\}
+\item List of Block Statements \textbf{BSs} = \{\}
+\item List of Function Expressions \textbf{FEs} = \{\}
+\item List of Class Declarations \textbf{CDs} = \{AtomBackend\}
+\end{enumerate}
+
+Here, in line 2, even though the "sum" is a function variable of "math", by RefactoringMiner's concept, it is an anonymous class/function declaration as it is part of a leaf statement. However, for JsDiffer, if a function is assigned to a variable and the variable has a simple one-word identifier (e.g. sum), it is treated as a function declaration.
+
+In line 13, "AtomBackend" is modeled as a class declaration with a function declaration named "stop". Line 14 is modeled as an attribute of this class where the name of the attribute is "buffer". Note that since RefactoringMiner does not take into account that statements can be written directly inside a class. Therefore, JsDiffer supports variable declaration statements inside a class that can be converted to an attribute inside a class.
+
+Contents inside a function declaration are modeled identically to RefactoringMiner except we also support direct declaration of a function. Therefore, the function "main" declared in line 5 has the following properties:
+
+\begin{enumerate}
+\item List of Single Statements \textbf{LSs} = \{const result =..., print(result);\}
+\item List of Function Declarations \textbf{FDs} = \{print(text)\}
+\end{enumerate}
+
+
+By introducing this new property to the function declaration model, we supported JavaScripts' potential infinite nesting depth of Function or class declarations. Note that this is in contrast to Java where a function cannot be declared outside of a class.
+
+Since both functions and file containers are identical in source code structure for JavaScript, we were able to abstract them into a general container. However, to re-use RefactoringMiner's code and improve the accuracy of the detection process, we had to keep class declaration as a different container to file and function declarations.
+
+For each leaf statement, we keep track of all the tokens such as the identifiers, function calls, object creations, literals, operators, etc. They are used to compare the differences between two leaf statements in the matching phase.
+
+\subsection {Matching Code Elements}
+This phase takes the two program models from the previous step and identifies the matched and unmatched elements between the two versions. Each program model consists of a list of source file models, which contain various code elements.
+
+\textbf{Source File Models Matching:} 
+Between the versions, source files can either be moved to another folder, renamed, moved and renamed at the same time, or remain with the same name and file path.
+\begin{algorithm}
+\DontPrintSemicolon
+\caption{Source File Models Matching}\label{alg:algo1}
+\label{alg:sourceFileMatchingAlgo}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+
+\KwIn{Two Lists of Source File Models $S_{1}$ and $S_{2}$.}
+\KwOut{Set $S_{m}$ of matched source file models, Sets of unmatched source file models $S_{u1}$, $S_{u2}$ from $S_{1}$ and $S_{2}$, respectively and detected refactorings $R$}
+
+%S_{m} \gets \phi$, $S_{u1} \gets \phi$, $S_{u2} \gets \phi$\;
+$S_{m} \gets identicalFilepath(S_{1}, S_{2})$\; \label{lst:line:commonNamedFiles}
+$S_{u1} \gets S_{1} \backslash S_{m}$\;
+$S_{u2} \gets S_{2} \backslash S_{m}$\;
+
+$checkForMovedFiles(S_{u1}, S_{u2}, EXACT\_MATCH)$\;
+$checkForRenamedFiles(S_{u1}, S_{u2}, EXACT\_MATCH)$\;
+$findRefactoringsInCommonNamedFiles(S_{m})$\;
+$checkForMovedFiles(S_{u1}, S_{u2}, RELAXED\_MATCH)$\;
+$checkForRenamedFiles(S_{u1}, S_{u2}, RELAXED\_MATCH)$\;
+$findRefactoringsInUnmachedFiles(S_{m})$\;
+\end{algorithm}
+
+Algorithm~\ref{alg:sourceFileMatchingAlgo} shows the high-level overview of our approach. In line~\ref{lst:line:commonNamedFiles}, it first tries to match each source file model of version one with source file models from version two by their qualified name (i.e., directory path and filename without extension). If the corresponding file is found in the second version, they are added to a list of common files. If they are not found, it is added to a list of removed files. Inversely, if a file from the second version cannot be matched, it is added to a list of added files. Thus, this step returns lists of common and unmatched files.
+
+Next, it tries to match the moved files with equal filenames but in different directories. It also utilizes any rename file hint available by the input commit. The algorithm tries to exactly match the name of classes and functions inside the pair of candidate files up to a nesting depth of 3. Then, a similar approach is used for Rename File refactoring detection where the file name is different in the same directory.
+
+Lastly, for each pair of common source files, the declared container elements and directly written statements (i.e., scripts) are matched. Note that this is also something that has to be improvised as Refactoring Miner does not support statements written outside of a method body and its matching heuristics significantly rely on the information of the containing method.
+
+\textbf{Container Matching:} Initially, the container elements are matched in a round-based fashion. In the first round, the class and function declarations are considered for matching by their qualified name (i.e., parent container name and class/function declaration name). Similar to the previous step, they are added to the initial lists of matched, removed, or added containers based on the comparison of their names. Note that functions are matched with functions only and classes are matched with classes only. Since Class Expressions and Function Expressions are part of a single statement or expression they are matched during the statement matching process.
+
+For each matched container element (i.e., function or class declaration), we match their code elements, such as statements or other container declarations and container expressions.
+
+The body of each container element can contain Leaf Statements, Block Statements, class or function declarations, or even function or class expressions. Thus, we consider all of these to determine if two functions are equivalent or not.
+
+\textbf{Leaf Matching:} Leaf Statement and expressions consist the backbone of our algorithm as they help match other elements such as block statements or the body of a container. We followed the same technique described in RefactoringMiner 2.0 \cite{Tsantalis2020}. We encourage curious readers to find in-depth information in that paper.
+
+A notable difference from RefactoringMiner is that due to the Levenshtein Distance computation cost, classes and functions are matched differently when they are part of a statement. For example, RefactoringMiner applies various string replacements on the text of a single statement containing anonymous classes. In Java, text representing the anonymous classes tends not to be huge and the Levenshtein Distance calculation can be performed without any significant performance cost for the majority of the cases. However, we have found that function/class expressions tend to be very long in JavaScript and sometimes contain the whole program therefore we employ a round-based technique to pair container expressions in a pair of leaves. This significantly reduces the accuracy of JsDiffer, as RefactormingMiner could potentially find exact matches when comparing two anonymous classes by using the statements inside their declared methods for matching the original pair of leaf statements.
+
+In addition to exact matching, a set of heuristics is finally used to determine if two leaf statements can be matched if identical matching fails.
+
+\begin{figure}
+\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{images/leaf_matching.PNG}
+  \caption{An example of leaf statement (line 7) with multiple functional expression.}
+   \label{fig:leafMatching}
+\end{figure} 
+
+
+Figure \ref{fig:leafMatching} shows an example of two versions of a code snippet. The "\texttt{proto.handle}..." is considered a leaf statement in RefactoringMiner's concept as it is not a straightforward function declaration which is a method of a class. Moreover, this statement contains two functional expressions. As we cannot identically match them by simple textual comparison because of the added statement in line 11 of version 2 and the renamed parameter "done2", RefactoringMiner would perform a Levenshtein Distance calculation by replacing "done" with "done2". This is not suitable for JavaScript as we have found frequent cases where the size of code related to the leaf statement is very large. Thus in some cases, it took 3 hours to match just one pair of statements.
+
+Therefore, in JsDiffer, to match the statement pairs, we employed a round-based technique. First, if any of the statements contain functional expressions, we do not perform any string replacement and thus do not calculate the expensive edit distance between the text of the two leaf statements. For this example, we first check if there is a name for the functional expressions provided. In this case, both statements have a functional expression with the identical name "http". Therefore we go inside the body of "http" functional expression to match the statements inside. 
+
+However, a name for a function expression is not always available therefore in the second round, we try to match functional expressions which have common child function declarations inside of them. This increases the confidence in matching two functional expressions as JavaScript is a popular functional programming language, thus if a pair of functions contain common child function declarations, they are likely to be the same function.
+
+In the third round, we check for functional expressions with the same-named parameters. Thus, having step-by-step matching helps JsDiffer relax the matching rule gradually to allow the detection of complex leaf statements that are textually different.
+
+
+\textbf{Expression Matching:} The condition of an \texttt{if} statement or \texttt{switch} statement, \texttt{for} loop, \texttt{catch block}, etc. is considered as an expression in JsDiffer. An expression is handled in a very similar fashion to a leaf statement and holds the same information, such as variables, and literal and container expressions that appear inside of an expression.
+
+The expressions from two pairs of composite statements help JsDiffer to determine whether they are considered matched or unmatched.
+
+\textbf{Composite Matching:} Since a composite statement contains an expression, statements, and declarations, we use all of them to determine whether a pair of candidate composite statements can be considered as matched. At first, like RefactoringMiner, JsDiffer tries to match them by expression and statements. In case the two pairs of composites cannot be matched, we try to match them by matching their child function declarations. This is an additional step over RefactoringMiner, which does not support the concept of having declarations inside of a composite statement.
+
+This step essentially generates the diff between pairs of containers from which the applied refactorings can be determined.
+
+\subsection {Applying Refactoring Heuristics}
+This step is applied in every container diff elements to determine applied refactorings.
+
+\textbf{Renamed Containers Detection:} This is determined by observing the changes in the signatures of the container diff. For example, if two function expressions have been matched but there is a difference in the names of the functions, JsDiffer adds a Rename Function refactoring to the global list of detected refactorings.
+
+\textbf{Variable Related Refactorings Detection:} Rename Variable, Rename Parameter, etc. refactorings are supported by JsDiffer. These are determined during container matching by observing the difference between their matched leaf statements and expression pairs. For example, if two leaf statements are matched identically by replacing one of the variables of version 1 with an added variable in version 2, chances are those two are the same but renamed variables.
+
+We were able to re-use a significant portion of variable replacement techniques used by RefactoringMiner for this portion. This process applies several consistency checks to make sure that the detected rename instance is a valid refactoring. For example, if a variable is renamed, all the references of that variable are also renamed in the same commit. We check for this consistency to make sure that the detected refactoring is correct. On the other hand, multiple variables declared in the same container are harder for JsDiffer to match. Since, in JavaScript, there are no named strong types (e.g. string, int, etc.), we used variable kinds (e.g let, var and const) for identifying the correct variable pairs. However, we have found that this is significantly under performing because of not having strong types as the 3 variable kinds of JavaScript are often interchangeable.
+
+\textbf{Extract/Inline Function Detection:} JsDiffer first tries to employ the same techniques described in the RefactoringMiner paper to determine whether a method has been extracted or inlined. It tries to check if some removed statements from a function can be matched with the statements inside of an unmatched newly added function and a call from the original function is made to the newly added function. Conversely, for inlined function refactorings, we check for removed functions where the call to the function is also removed and replaced with the statements that were inside of the removed function.
+
+\textbf{Moved Containers Detection:} Moved Source Files are detected in two rounds. In the first-round, the contents of two files with the same name but in a different directory are identically matched to determine if they are indeed the same file but in a different directory. This is referred to as exact or strict matching by JsDiffer. After matching the common named files, one additional round of relaxed move detection rules is used to determine if an unmatched file is actually moved. This detection phase is more relaxed than the previous stricter exact matching rule, because in this phase if the number of matched function declarations is more than half of the total number of function declarations, we consider the source files as matched i.e., moved. Because of this multi-phase matching, containers with more similar contents get matched first. This reduces the chance of incorrectly matching containers in further steps.
+
+\chapter{Evaluation}
+
+Evaluating the accuracy of a refactoring detection tool is often challenging due to the lack of a proper dataset. Developers often do not mention the applied refactorings, and thus it is not possible to find and confirm all the refactorings performed in a commit. Moreover, the validity of some refactoring instances is subjective in nature, and depending on the validator, one particular instance can be marked as valid or invalid.
+
+To evaluate the accuracy of our approach, we ran our tool on \evTotalCommits{} commits which potentially include refactoring instances. To the best of our knowledge, RefDiff 2.0 \cite{Silva2020} is currently the only other tool capable of detecting refactorings performed in JavaScript projects. Therefore, we evaluated \toolname{}'s precision and recall by comparing it with RefDiff 2.0 on an oracle of \oracleValidatedInstances{} JavaScript refactorings.
+
+In our evaluation we investigate the following research questions:
+
+\textbf{RQ1.} What is the accuracy of JsDiffer in refactoring detection and how does it compare to that of RefDiff 2.0?
+
+\textbf{RQ2.} What is the accuracy of JsDiffer in variable-related refactoring detection?
+
+\textbf{RQ3.} How does the execution time of JsDiffer compare to that of RefDiff 2.0?
+
+\section {Oracle Creation}
+
+\subsection {Dataset Creation}
+In their paper, Silva et al. \cite{Silva2020} mentioned a dataset consisting of \evRefDiffReportedCount{} reported JavaScript refactoring instances out of which \evRefDiffValidatedCount{} instances were manually validated to calculate the precision and recall of their tool.
+
+Interestingly, we discovered that not all the refactorings that were found in the dataset provided in the paper were reported when executing the latest version of RefDiff\footnote{https://github.com/aserg-ufmg/RefDiff/commit/889b0bf}. Additionally, we have discovered a different file containing \evRefDiffJsDataCsvCount{} refactoring instances in their evaluation project on GitHub. Moreover, Silva et al. also provided  \evRefDiffDocumentedCount{} instances of documented refactorings based on the commit message. Combining all these sources, we ended up with a total of \evTotalCommits{} unique commits each containing at least one reported refactoring across \evTotalProjectCounts{} unique projects.
+
+The inconsistency in the reported refactorings in the paper and those actually detected by RefDiff 2.0 could result in a noisy or biased precision and recall. Therefore, we decided to run the latest versions of both tools. RefDiff 2.0 and JsDiffer reported \evRefDiffToolTotalRefCount{} and \evJsDifferToolTotalRefCount{} refactorings, respectively, from these \evTotalCommits{} commits which constitute our dataset.
+
+\subsection {Commit Selection for Oracle}
+Due to the difficult nature and time-consuming manual process of validation, it was not feasible to validate all refactorings from the dataset to create an oracle. One way to calculate the precision and recall of both tools would be to validate a specific number of random refactoring instances. This approach was taken by RefDiff 2.0 when evaluating its accuracy on JavaScript projects by taking 10 random refactoring instances for each of the different refactoring types.
+
+However, we opted for validating all instances in a commit versus validating random refactoring instances, mainly because of the increased chance of discovering other refactorings undetected by one of the tools. This potentially helps us to calculate recall more accurately. Furthermore, validating all refactorings in a commit could provide a better estimation of accuracy because ultimately both tools detect refactorings between two source codes that could be represented by a commit. Therefore, we felt this approach for validating precision and recall is better than validating random instances. It's also important to note that, all the commits come from modern popular JavaScript library projects such as react js, angular, etc.  Figure \ref{fig:projects} provides short descriptions of the projects that were selected for evaluation. These were already carefully curated and sorted by RefDiff 2.0 paper \cite{Silva2016}   based on popularity, duration, etc. More details of the selection criteria for these projects can be found in their paper.
+
+\begin{figure}
+\includegraphics[width=\textwidth,keepaspectratio]{images/projects.PNG}
+  \caption{Open-source JavaScript projects used for the evaluation.}
+   \label{fig:projects}
+\end{figure} 
+
+
+To create an oracle from the dataset, we selected \evCompareRandomCommitCount{} random commits from each of the projects which fulfill the following criteria:
+
+First, the commit must contain at least one common refactoring type that was reported by either of the tools. This helps us compare both tools as we don't have to validate a commit that does not contain a commonly supported refactoring instance. Second, the number of reported refactorings that is supported by both tools in that commit should not exceed more than 10, because JsDiffer and RefDiff 2.0 reported more than 10 refactorings in only 29 and 44 commits respectively out of these \evCompareRandomCommitCount{} commits. Therefore we felt confident that choosing these commits represents a more general population. For example, in one of the commits\footnote{https://github.com/mui/material-ui/commit/3e4854b39b17511d9b312071ca93061eeb503f5d}, JsDiffer and RefDiff 2.0 reported 408 and 362 refactorings, respectively. Both tools reported 362 Move File refactoring in this commit which is a significant portion of their total reported refactorings. From Table \ref{table:refcountrange} it can be seen that this huge number of refactorings in a single commit can be considered an anomaly and thus could adversely affect the practical precision or recall.
+
+
+\begin{table}[!ht]
+    \centering
+    \caption{Distribution of reported refactoring instances among commits when both tools were applied in \evTotalCommits{} commits.}
+    \begin{tabular}{|l|l|l|}
+    \hline
+        & \multicolumn{2}{|c|}{\# Commits} \\ \hline
+        \# Refactorings & JsDiffer & RefDiff 2.0 \\ \hline
+        1 & 118 & 218 \\
+        2 & 44 & 95 \\
+        3 & 15 & 34 \\
+        4 & 11 & 24 \\
+        5 & 4 & 15 \\
+        06-10 & 18 & 38 \\
+        11-20 & 10 & 15 \\
+        more than 20 & 19 & 28 \\ \hline
+        Total Commits & 239 & 467 \\ \hline
+    \end{tabular}
+    \label{table:refcountrange}
+\end{table}
+
+Furthermore, a large number of refactoring instances in a commit not only makes it difficult to understand the source code during manual inspection, but it also increases the chance of making errors while validating refactorings. Last but not the least, having a smaller number of refactorings in a single commit makes it easier for the evaluator to fully validate a commit while increasing the chance of noticing refactorings missed by the evaluated tools. 
+
+\subsection {Validation of Refactorings}
+To validate the refactorings, we employed a semi-automated approach which involves identifying commonly reported refactorings and manual inspection of source code.
+
+First, the reported instances from both JsDiffer and RefDiff 2.0 were stored in a common format. This helped us to compare and identify refactorings reported by both tools. If a refactoring is reported by both tools, in many cases we were able to automatically mark them as a true positive instance. For the rest, the author of this thesis manually inspected the commit, and each reported refactoring was marked as true positive, false positive, true negative, or false negative for JsDiffer and RefDiff 2.0, respectively. If one of the tools reports a false positive instance and the other tool does not report it, we put a true negative for the other tool, but keep the false positive for the first tool. Moreover, in case of the same refactorings reported by both tools, we keep only one refactoring instance in our oracle as it is considered a duplicate.
+
+In case of difficult or complex refactorings, either the author asks for validation from the thesis supervisor who has much more expertise in validating refactorings or keeps them as invalidated. This way we feel confident that the oracle we have created is quite accurate. In addition to validating reported refactorings, during the inspection, if a refactoring is discovered which is not reported anywhere, it is also added to the oracle as a false negative for both JsDiffer and RefDiff 2.0. 
+
+Internal\_Move\_Function and Internal\_Move\_Rename\_Function are only supported by RefDiff 2.0 which represents the change of the parent container of a function. It also reports internal move functions for cases where a function is moved to another block statement i.e., moved to another pair of curly braces, and JsDiffer does not report such refactorings. Moreover, sometimes all the child functions are reported as individual internal moves by RefDiff 2.0 when the parent function is actually moved to another container and JsDiffer reports only the parent container move. In such cases, manual validation is necessary to consider multiple internal moves as one single Move Function refactoring. On the other hand, we did validate refactorings that are not supported by RefDiff 2.0 to find the precision of JsDiffer as an individual tool.
+
+\section {Result and Discussion}
+
+In this section, we will compare our tool with the current state-of-the-art RefDiff 2.0 based on their precision and recall of our carefully constructed Oracle. We will also compare their execution time and finally discuss cases where JsDiffer outperforms RefDiff 2.0 and vice versa.
+
+\subsection{RQ1: Refactoring Detection Accuracy}
+
+Table \ref{table:toolComparisonPrecisionAndRecall} shows the precision and recall for each refactoring type for RefDiff 2.0 and JsDiffer, respectively. 
+
+\begin{table}[!ht]
+    \caption{Precision and Recall per commonly supported refactoring types. Hyphenated (-) cells represent cases where there was not enough data to calculate the precision or recall. }
+\resizebox{\textwidth}{!}{%
+    \centering
+    \begin{tabular}{|l|l|l|l|l|l|l|}
+    \hline
+        SL\# & RefactoringType & \#Validated & \multicolumn{1}{|p{2cm}|}{\centering JsDiffer  \\ Precision}
+        & \multicolumn{1}{|p{2cm}|}{\centering RefDiff 2.0  \\ Precision}  
+        & \multicolumn{1}{|p{2cm}|}{\centering JsDiffer  \\ Recall}  
+        & \multicolumn{1}{|p{2cm}|}{\centering RefDiff 2.0  \\ Recall}  \\ \hline
+         1 & EXTRACT\_FUNCTION & 65 & 1 & 0.93 & 0.43 & 0.82 \\ \hline
+        2 & EXTRACT\_MOVE\_FUNCTION & 14 & - & 0.83 & - & 0.38 \\ \hline
+        3 & INLINE\_FUNCTION & 10 & 1 & 1 & 0.14 & 0.71 \\ \hline
+        4 & MOVE\_CLASS & 1 & 1 & 1 & 1 & 1 \\ \hline
+        5 & MOVE\_FILE & 36 & 1 & 1 & 1 & 1 \\ \hline
+        6 & MOVE\_FUNCTION & 42 & 1 & 0.97 & 0.3 & 0.94 \\ \hline
+        7 & MOVE\_RENAME\_FILE & 10 & 1 & 1 & 0.5 & 1 \\ \hline
+        8 & MOVE\_RENAME\_FUNCTION & 13 & - & 1 & - & 1 \\ \hline
+        9 & RENAME\_CLASS & 4 & 0.5 & 1 & 0.33 & 1 \\ \hline
+        10 & RENAME\_FILE & 17 & 0.92 & 0.94 & 0.73 & 1 \\ \hline
+        11 & RENAME\_FUNCTION & 67 & 0.96 & 0.92 & 0.39 & 0.92 \\ \hline
+        ~ & \textbf{Total} & \bfseries \oracleCommonValidatedInstances{} & \bfseries 0.\rmCommonPrecision{} & \bfseries 0.\rdCommonPrecision{} & \bfseries 0.\rmCommonRecall{} & \bfseries 0.\rdCommonRecall{} \\ \hline
+    \end{tabular}}
+    \label{table:toolComparisonPrecisionAndRecall}
+\end{table}
+
+For each tool, we calculated precision and recall for each category of refactorings based on the following formulas:
+
+\[ Precision = \frac{TP} {TP + FP} \] 
+\[ Recall = \frac{TP} {TP + FN} \] 
+
+Where  \textbf{TP} = Number of True Positives and \textbf{FP} = Number of False Positives and \textbf{FN} = Number of False Negatives.
+
+The total precision and recall are also calculated by using the total number of true positives, false positives, and true negative instances. Table \ref{table:precisionAndRecall} shows the overall precision and recall as well as precision and recall for only the common refactorings of both types.
+Note that this does not include \renameVarValidatedCount{} instances of Rename Variable refactorings which are discussed separately.
+
+\begin{table}[!ht] 
+    \caption{ Oracle precision and recall for \oracleValidatedInstances{} validated instances overall and out of \oracleCommonValidatedInstances{} instances were a refactoring type supported by both tools (Common Types). }
+    \centering
+    \begin{tabular}{|l|l|l|l|l|}
+    \hline
+        Tool & \multicolumn{1}{|p{2cm}|}{\centering Precision  \\ (Overall)}
+        & \multicolumn{1}{|p{2cm}|}{\centering Precision  \\ (Common Types)}  
+        & \multicolumn{1}{|p{2cm}|}{\centering Recall  \\ (Overall)}  
+        & \multicolumn{1}{|p{2cm}|}{\centering Recall  \\ (Common Types)} \\ \hline
+        JsDiffer & 0.96 & 0.97 & 0.44 & 0.45 \\ \hline
+        RefDiff 2.0 & 0.86 & 0.95 & 0.9 & 0.89 \\ \hline
+    \end{tabular}
+     \label{table:precisionAndRecall}
+\end{table}
+
+
+The result shows that RefDiff 2.0 has significantly outperformed JsDiffer in terms of recall. JsDiffer seems to have better precision in every category except for Rename Class refactoring. JsDiffer obtained a very poor recall on Inline Function and Move Function refactorings. We inspected \falseNegativesCount{} false negative instances of JsDiffer to categorize the root cause of missing them and present them in Figure \ref{fig:falseNegativesFeature}.
+
+\begin{figure}
+\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{images/falsenegativereasons_pie_chart.PNG}
+  \caption{Top reasons behind the low recall of JsDiffer }
+   \label{fig:falseNegativesFeature}
+\end{figure} 
+
+We can generalize the moving or extracting outside of a container categories into a single one and can say  that it is the most prevalent reason for the missing refactorings. This happens when a piece of code or a function is moved from a file to another file or in the same container. Therefore it's a limitation of RefactoringMiner's approach.
+
+Figure \ref{fig:extractStringify} represents a sub expression base matching problem where an expression becomes a statement in a extracted function. Even though it is textually identical it is not currently possible to match by RefactoringMiner's approach.
+
+\begin{figure}
+\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{images/stringify.PNG}
+  \caption{The expression \texttt{Function.prototype.toString.call(fn)} has been extracted to \texttt{stringifyFn} function.}
+   \label{fig:extractStringify}
+\end{figure} 
+
+\begin{figure}
+\includegraphics[width=\textwidth,keepaspectratio]{images/MissingInline.PNG}
+  \caption{The function \texttt{loadDataOverProcessBoundary} has been inlined to the parent container class. This is not currently detected by JsDiffer.}
+   \label{fig:inlineFunction}
+\end{figure} 
+
+On the other hand, JsDiffer missed Inline Function refactorings where the removed function resides outside of its destination container or has its statements become part of an expression of the destination container. Figure \ref{fig:inlineFunction} however, describes a different scenario where JsDiffer fails to support the addition of named argument passing (i.e. configurable: true) and thus cannot match the statement of 155 to 57. In practice, we have found cases where the whole program is passed to a function call as an argument. Therefore, a more sophisticated approach is needed to handle such a part. ReDiff 2.0, however, was able to successfully report this refactoring because it has many textually similar tokens that were matched.
+
+For Rename Class refactorings, the missed cases by JsDiffer are cases where a class contains a single functional expression-based statement. Since, during class matching, RefactoringMiner's approach does not consider any directly written statement, we cannot match if they are renamed.
+
+
+However, JsDiffer has found 10 unique instances which are not detected by RefDiff 2.0. For example, in Figure \ref{fig:extractToggle}, although the \texttt{toggleOserving} function has been extracted from the \texttt{updateChildComponent} method it was not reported by RefDiff but 2.0 JsDiffer was able to successfully identify that refactoring.
+
+\begin{figure}
+\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{extracttoggleObserving}
+  \caption{Extract Function \texttt{toggleObserving} from \texttt{updateChildComponent}}
+   \label{fig:extractToggle}
+\end{figure}
+
+JsDiffer is able to keep track of the arguments passed to a function, when detecting extract method refactoring, it can identify when a variable has been parameterized. In this case, JsDiffer considered the parameter "value" of \texttt{toggleObserving} function as "true" when it encountered the function invoking statement - \texttt{toggleObserving(true)}. Therefore it can exactly match the \texttt{shouldObserve = value} statement to the statement \texttt{observerState.shouldConvert = true;} This is very similar to the "argumentization" process used by RefactoringMiner 2.0 for mapping function invocation with added operations. On the other hand, we assume that because of the low textual similarity between the removed statement and the newly added function, RefDiff 2.0 was not able to detect this refactoring.
+
+\subsection{RQ2: Accuracy on Detecting Variable Related Refactorings}
+
+From \evTotalCommits{} commits, JsDiffer reported \renameVarTotalCount{} Rename Variable Refactorings. We validated \renameVarValidatedCount{} instances and calculated a precision of \renameVarPrecision{}\%.
+We could not calculate recall as it is an extremely challenging and subjective task to find all the rename variable refactorings performed in a commit. However, our assumption is that most of the missed rename variable refactorings would be inside of a container expression which is currently poorly supported by JsDiffer.
+
+In Addition, to Rename Variable refactorings, we also found Rename Parameter, and Add/Remove Parameter refactoring instances. Only one Change Variable Kind refactoring was reported which turned out to be a true positive. Modern JavaScript allows 3 kinds of named variable kinds - var, let, and const which can be used to declare variables. A Change Variable Kind refactoring occurred when the declaration kind is changed. For example, var can be changed to let. This is somewhat similar to Change Type Refactoring of Java (such as int to long).
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\linewidth]{images/change_var_kind}
+  \caption{Change Variable Kind refactoring from \texttt{var} to \texttt{let}}
+   \label{fig:extractToggle}
+\end{figure}
+
+After taking a closer look at some of the false positives of Rename Variable refactorings, we have found that without static types, the syntax-aware replacement technique of RefactoringMiner does not perform very well in detecting variable level refactorings. This limitation was also mentioned in their paper. RefactoringMiner 2.0 relies heavily on types while detecting the signature of a method which helps find a pair of methods for comparison even after it has been renamed. This caused many false positives.
+
+
+\subsection{RQ3: Performance Comparison}
+
+RefDiff 2.0 outperforms JsDiffer in terms of execution time. Table \ref{table:performancecomparison} shows the execution time range for both tools. It took less than a second to detect refactorings in more than half of the commits for RefDiff 2.0. On the other hand, for the majority of the commits, JsDiffer took 1 to 9 seconds to process.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Execution Time Distribution over \evTotalCommits{} commits.}
+    \begin{tabular}{|l|l|l|l|l|}
+    \hline
+        & \multicolumn{2}{|c|}{Commit Count} & \multicolumn{2}{|c|}{Percentage of Commits} \\ \hline
+        Time Range (seconds) & JsDiffer & RefDiff 2.0 & JsDiffer & RefDiff 2.0 \\ \hline
+        Less Than 1 & 202 & 340 & 33.22 & \bfseries 55.92 \\ \hline
+        1 - 9 & 333 & 217 & \bfseries54.77 & 35.69 \\ \hline
+        10 - 19 & 33 & 13 & 5.43 & 2.14 \\ \hline
+        20 - 29 & 10 & 16 & 1.64 & 2.63 \\ \hline
+        30 -59 & 23 & 17 & 3.78 & 2.80 \\ \hline
+        Greater Than 60 & 7 & 5 & 1.15 & 0.82 \\ \hline
+    \end{tabular}
+    \label{table:performancecomparison}
+\end{table}
+
+We narrowed down the performance issue of JsDiffer into two phases: the parsing of source code and generation of source models, and the refactoring detection.
+
+Both JsDIffer and RefDiff 2.0 are written in Java language. Both of them use Babel as the JavaScript source code parser in a virtual node.js environment. However, RefDiff 2.0 gets the source code back to the Java side in a tokenized format as a string where JsDiffer traverses the source code and passes back data from the JavaScript side to the Java Side for each node in the Abstract Syntax Tree. These multiple calls back and forth from Java to the JavaScript side turned out to be very costly and on average it took about 3 seconds to parse and create a model from a  commit.
+
+On the other hand, the performance of detection of refactorings was degraded by Levensthein string distance calculation even though we have removed it for matching statements with container expressions. This occurs when having a large block of code inside an array access (e.g., arr[]) and the overall number of functions and statements is large.
+
+\section{Limitations and Threats to Validity}
+The reason behind such a low recall for JsDiffer is because RefactoringMiner employs a top-down approach when matching container elements where it checks the signature of two containers are similar, so that they are potential candidates for matching.
+
+For example, if a class has more than half of its attributes matched with the same types, then our tool performs a diff between the classes similar to RefactoringMiner 2.0. However for JavaScript, since there are no types, the only indicator is the name. So, if the name changes between two versions, the probability of finding a potential candidate to be matched with is reduced and since we do not employ a brute force approach, JsDiffer misses many refactorings.
+
+
+To remedy this problem, we currently check for child function names up to a nesting depth of 3. That means if two containers have similarly named functions inside their body or in their children/grandchildren's (up to depth 3) they are considered for matching.
+
+Unfortunately, this has proven to be highly inadequate for cases where the two containers do not contain any function declarations. In such a case, we cannot do the statement mapping because two differently named containers have no common function declarations and without static types, it's not possible to properly match the signature of the containers. This essentially became a Chicken and Egg problem where we want to do the statement mapping between two potential container elements but without the statement mappings sometimes it is not possible to find such candidate container pairs.
+
+We do consider the name and number of the parameters during matching two function signatures. However,  due to the style of JavaScript code, we found that in many cases the whole program was written as a functional expression and assigned as a default value to the parameter. Therefore our approach can handle only simple cases and cannot generalize the structure yet.
+
+As for the evaluation, even though we were careful when constructing our oracle, it is possible that we might have wrongly but unintentionally put the wrong validation. For example, whenever both tools reported the same refactoring, we considered it automatically as a True positive for both tools. However, we have found that in at least one case, both tools reported an Extract Function refactoring as Rename Function refactoring.
+
+In addition, JsDiffer by default processes files with .js extensions from a commit. It is very likely that a huge portion of the source code is left unprocessed which is typically found in .html, .jsx, or .ts file extensions. These files may contain vanilla JavaScript, TypeScript, JSX, or a mix of them. To reduce the scope we opted to not process other file extensions at this moment.
+
+Additionally, because of the low number of validated instances for some refactoring, the accuracy of the tools might not reflect their correctness in practice. For example, we validated only one instance of Move Class refactoring and both tools were able to detect that. But only a single instance validation is not enough to judge the strength of the tools.
+
+Moreover, estimating recall for both tools suffers from the lack of information on all the actually applied refactorings in the commit history. However, we do believe precision is more important than recall in a refactoring detection tool. Because having a tool with higher precision produces a less noisy result for the end users. This increases the trust in the tool put in by the developer. Since recall is difficult to calculate and validate fully, precision represents the effectiveness of the tool more explicitly. Especially for empirical study, it is preferred to have high precision tool because we don't want wrong instances that can adversely affect the findings.
 
 %%%%%%%%%%%%%%%%%%%%%%%%
-\chapter{Conclusion and future work}
+\chapter{Conclusion and Future Work}
 \label{chap:conclusion}
 
-TODO
-%\blindtext[5]
+In this thesis, we represent our tool JsDiffer which can detect Refactorings in JavaScript projects. We described our methodology and thoroughly discussed the difference between our tool and compared it with the current state-of-the-art RefDiff 2.0.
 
-%This text requires a citation \cite{thinkingforth} \cite{MurphyHill2009} to embed the citation in the required position in the text.
+Our result showed that even though RefDiff 2.0 performed significantly better than JsDiffer in Recall, our approach was able to find some interesting refactorings that were missed by RefDiff 2.0. Especially our tool was able to find refactorings that were significantly structurally different.
+
+
+In summary, we learned the followings from this thesis:
+\begin{enumerate}
+\item Though JsDiffer achieved a decent precision of \rmOverallPrecision{}\% in the oracle it has a low recall of \rmOverallRecall{}\%    for detecting JavaScript refactorings. 
+\item JsDiffer achieved a precision of \renameVarPrecision{}\% on detecting Rename Variable refactorings.
+\item RefDiff 2.0 also outperformed JsDiffer in execution as the majority of the commits were processed in under one second by RefDiff, while JsDiffer took 1-9 seconds to process the majority of the commits in the oracle.
+\item JsDiffer was able to detect a single true positive Change Variable Kind refactoring instance.
+\end{enumerate}
+
+Additionally, we learned that JavaScript programs have very different structure compared to Java programs.
+For instance, typical JavaScript programs have more nesting depth of container elements, declare functions within other functions, and in many case the entire source code of a file is written in a single statement.
+RefactoringMiner was designed having the typical Java program structure in mind.
+It matches code at statement level and does not support sub-expression matching (i.e., part of a statement being matched with another statement).
+However, we found many scenarios where a sub-expression of a statement was extracted into a new function.
+
+On the other hand, RefDiff completely ignores the code structure, and this makes it robust to structural changes. However, we should emphasize that RefDiff by design cannot support low-level refactorings within the body of a function (e.g., variable renames) as RefDiff cannot find token replacements, because the location of the tokens in the code structure is lost after extracting the bag of tokens.
+
+Based on our experiments, we recommend that JavaScript projects may need a hybrid approach that combines both RefDiff and RefactoringMiner approaches, where at first, high-level program elements (functions, classes, files) are matched following RefDiff's approach, and then RefactoringMiner's statement mapping approach is applied to detect low-level refactorings.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Bibliography
@@ -266,32 +820,6 @@ TODO
 %%%%%%%%%% Body of Appendix %%%%%%%%%%%%%%%%
 \begin{appendices}
 \doublespacing
-
-\chapter{First Appendix}
-\label{chap:apdx1}
-
-\blindmathpaper
-
-\chapter{Concordia Logos}
-\label{chap:logos}
-\begin{figure}[h!]
-	\centering
-	\includegraphics{logos/Concordia_University_logo}
-	\caption{Concordia University}
-\end{figure}
-\vspace{2em}
-\begin{figure}[h!]
-	\centering
-	\includegraphics{logos/Concordia_GinaCody_vertical}
-	\caption{Gina Cody School of Engineering and Computer Science (vertical)}
-\end{figure}
-\vspace{2em}
-\begin{figure}[h!]
-	\centering
-	\includegraphics{logos/Concordia_GinaCody_horizontal}
-	\caption{Gina Cody School of Engineering and Computer Science (horizontal)}
-\end{figure}
-
 \end{appendices}
 
 \end{document}

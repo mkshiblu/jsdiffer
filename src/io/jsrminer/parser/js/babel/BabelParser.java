@@ -38,7 +38,7 @@ public class BabelParser extends JavaScriptParser {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }finally {
-       //    babel.close();
+              // babel.close();
         }
         return umlModel;
     }
@@ -125,6 +125,12 @@ public class BabelParser extends JavaScriptParser {
 
             var builder = new Visitor(filepath, fileContent, errorReporter);
             SourceFile file = builder.loadFromAst(result.getProgramAST());
+            try {
+                result.getProgramAST().close();
+            }catch (Exception ex){
+                log.debug(ex.getMessage());
+            }
+
             result.getErrors().forEach(msg -> log.error(filepath + "(" +
                     msg.getLine() + "-"
                     + msg.getColumn() + "): " + msg.getMessage()));
